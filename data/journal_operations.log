@@ -1,0 +1,32 @@
+[2026-12-28 17:58:24] [AJOUT_TACHE] [Développement] #11 « Tâche test d'apostrophe L'Étranger » (À faire, Haute)
+[2026-12-28 17:58:24] [SUPPRESSION_TACHE] Tâche #11 « Tâche test d'apostrophe L'Étranger » supprimée.
+[2026-12-28 17:58:24] [EXPORT_CSV] 10 tâche(s) exportée(s) vers C:\Users\hokak\IdeaProjects\TaskManager\data\export_taches.csv
+[2026-12-28 17:58:24] [RAPPORT_TXT] Rapport synthétique généré dans C:\Users\hokak\IdeaProjects\TaskManager\data\rapport_projet.txt
+[2026-12-28 17:58:24] [SERIALISATION] 10 tâche(s) sérialisée(s) dans C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 17:58:24] [DESERIALISATION] 10 tâche(s) relue(s) depuis C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 17:58:24] [SIMULATION_THREADS] Pool 4 threads : 5 tâches traitées, 33.88h/35.00h consommées en 135 ms (cohérence=true)
+[2026-12-28 17:58:24] [IA_DECOUPAGE_LOCAL] 5 sous-tâches générées localement pour « Module de notification temps réel et export sécurisé »
+[2026-12-28 17:58:24] [IA_RECOMMANDATION] Tâche « Corriger crash bloquant MySQL en production » -> Youssef Bennani (Moteur IA Heuristique Local (Scoring Multicritère))
+[2026-12-28 17:58:24] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-28 17:59:32] [AJOUT_TACHE] [Développement] #11 « Tâche test d'apostrophe L'Étranger » (À faire, Haute)
+[2026-12-28 17:59:32] [SUPPRESSION_TACHE] Tâche #11 « Tâche test d'apostrophe L'Étranger » supprimée.
+[2026-12-28 17:59:32] [EXPORT_CSV] 10 tâche(s) exportée(s) vers C:\Users\hokak\IdeaProjects\TaskManager\data\export_taches.csv
+[2026-12-28 17:59:32] [RAPPORT_TXT] Rapport synthétique généré dans C:\Users\hokak\IdeaProjects\TaskManager\data\rapport_projet.txt
+[2026-12-28 17:59:32] [SERIALISATION] 10 tâche(s) sérialisée(s) dans C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 17:59:32] [DESERIALISATION] 10 tâche(s) relue(s) depuis C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 17:59:33] [SIMULATION_THREADS] Pool 4 threads : 5 tâches traitées, 33.88h/35.00h consommées en 135 ms (cohérence=true)
+[2026-12-28 17:59:33] [IA_DECOUPAGE_LOCAL] 5 sous-tâches générées localement pour « Module de notification temps réel et export sécurisé »
+[2026-12-28 17:59:33] [IA_RECOMMANDATION] Tâche « Corriger crash bloquant MySQL en production » -> Youssef Bennani (Moteur IA Heuristique Local (Scoring Multicritère))
+[2026-12-28 17:59:33] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-28 17:59:35] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-28 18:00:27] [AJOUT_TACHE] [Développement] #11 « Tâche test d'apostrophe L'Étranger » (À faire, Haute)
+[2026-12-28 18:00:27] [SUPPRESSION_TACHE] Tâche #11 « Tâche test d'apostrophe L'Étranger » supprimée.
+[2026-12-28 18:00:27] [EXPORT_CSV] 10 tâche(s) exportée(s) vers C:\Users\hokak\IdeaProjects\TaskManager\data\export_taches.csv
+[2026-12-28 18:00:27] [RAPPORT_TXT] Rapport synthétique généré dans C:\Users\hokak\IdeaProjects\TaskManager\data\rapport_projet.txt
+[2026-12-28 18:00:27] [SERIALISATION] 10 tâche(s) sérialisée(s) dans C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 18:00:27] [DESERIALISATION] 10 tâche(s) relue(s) depuis C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-28 18:00:27] [SIMULATION_THREADS] Pool 4 threads : 5 tâches traitées, 33.88h/35.00h consommées en 124 ms (cohérence=true)
+[2026-12-28 18:00:27] [IA_DECOUPAGE_LOCAL] 5 sous-tâches générées localement pour « Module de notification temps réel et export sécurisé »
+[2026-12-28 18:00:27] [IA_RECOMMANDATION] Tâche « Corriger crash bloquant MySQL en production » -> Youssef Bennani (Moteur IA Heuristique Local (Scoring Multicritère))
+[2026-12-28 18:00:27] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-28 18:00:29] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement

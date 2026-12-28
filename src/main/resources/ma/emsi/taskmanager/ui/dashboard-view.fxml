@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="page-container" xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.emsi.taskmanager.ui.controller.DashboardController">
+
+    <!-- En-tête -->
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="2.0">
+            <Label styleClass="page-title" text="Tableau de bord analytique (API Stream)"/>
+            <Label styleClass="page-subtitle"
+                   text="Synthèse temps réel calculée par StatistiquesService sans aucune boucle (groupingBy, summingDouble, partitioningBy)."/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button onAction="#actualiserDonnees" styleClass="btn-primary" text="↻ Actualiser"/>
+    </HBox>
+
+    <!-- Bannière d'alerte retards -->
+    <Label fx:id="lblBanniereRetard" maxWidth="Infinity" styleClass="alert-banner"
+           text="Aucune tâche en retard." wrapText="true"/>
+
+    <!-- 4 Cartes KPI -->
+    <GridPane hgap="14.0" vgap="14.0">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+        </columnConstraints>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="0">
+            <Label styleClass="kpi-label" text="TOTAL TÂCHES &amp; PROJETS"/>
+            <Label fx:id="lblKpiTotalTaches" styleClass="kpi-value" text="0"/>
+            <Label fx:id="lblKpiDetailProjets" styleClass="page-subtitle" text="Sur 0 projet(s) actif(s)"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="1">
+            <Label styleClass="kpi-label" text="TAUX D'ACHÈVEMENT"/>
+            <Label fx:id="lblKpiCompletion" styleClass="kpi-value-success" text="0.0 %"/>
+            <ProgressBar fx:id="barCompletion" maxWidth="Infinity" progress="0.0"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="2">
+            <Label styleClass="kpi-label" text="CHARGE EFFECTIVE CUMULÉE"/>
+            <Label fx:id="lblKpiCharge" styleClass="kpi-value-accent" text="0.0 h"/>
+            <Label fx:id="lblKpiHeuresPassees" styleClass="page-subtitle" text="0.0 h déjà réalisées"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="3">
+            <Label styleClass="kpi-label" text="RETARDS &amp; BUGS CRITIQUES"/>
+            <Label fx:id="lblKpiAlertes" styleClass="kpi-value-danger" text="0"/>
+            <Label fx:id="lblKpiBugsDetail" styleClass="page-subtitle" text="0 bug(s) bloquant(s)/critique(s)"/>
+        </VBox>
+    </GridPane>
+
+    <!-- Graphiques & Top Urgences -->
+    <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+        <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="360.0">
+            <Label styleClass="card-title" text="Répartition par Statut"/>
+            <PieChart fx:id="chartStatuts" legendVisible="true" VBox.vgrow="ALWAYS"/>
+        </VBox>
+
+        <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="420.0">
+            <Label styleClass="card-title" text="Charge Active Restante par Membre (h)"/>
+            <BarChart fx:id="chartChargeMembres" legendVisible="false" VBox.vgrow="ALWAYS">
+                <xAxis>
+                    <CategoryAxis label="Collaborateur"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="Heures"/>
+                </yAxis>
+            </BarChart>
+        </VBox>
+
+        <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="380.0">
+            <Label styleClass="card-title" text="Top 6 Urgences Prioritaires (Comparable)"/>
+            <ListView fx:id="listeTopUrgences" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </HBox>
+</VBox>

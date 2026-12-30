@@ -132,9 +132,9 @@ public class ExportImportService {
                 out.printf(Locale.ROOT, "Charge effective totale  : %.2f h (Heures déjà passées : %.2f h)%n",
                         stats.calculerTotalChargeEffective(taches),
                         stats.calculerTotalHeuresPassees(taches));
-                out.printf(Locale.ROOT, "Tâches en retard         : %d | Bugs critiques/bloquants actifs : %d%n",
+                out.printf(Locale.ROOT, "Tâches en retard         : %d | Incidents critiques/bloquants actifs : %d%n",
                         stats.listerTachesEnRetard(taches).size(),
-                        stats.compterBugsCritiquesOuBloquantsActifs(taches));
+                        stats.compterIncidentsCritiquesOuBloquantsActifs(taches));
                 out.println();
 
                 out.println("--- 1. RÉPARTITION PAR STATUT ---");

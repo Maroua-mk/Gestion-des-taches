@@ -3,12 +3,12 @@ package ma.emsi.taskmanager.dao;
 import ma.emsi.taskmanager.exception.AccesDonneesException;
 import ma.emsi.taskmanager.generic.Repository;
 import ma.emsi.taskmanager.model.Priorite;
-import ma.emsi.taskmanager.model.SeveriteBug;
+import ma.emsi.taskmanager.model.SeveriteIncident;
 import ma.emsi.taskmanager.model.StatutTache;
 import ma.emsi.taskmanager.model.Tache;
-import ma.emsi.taskmanager.model.TacheBug;
-import ma.emsi.taskmanager.model.TacheDeveloppement;
-import ma.emsi.taskmanager.model.TacheDocumentation;
+import ma.emsi.taskmanager.model.TacheIncident;
+import ma.emsi.taskmanager.model.TacheLivrable;
+import ma.emsi.taskmanager.model.TacheStandard;
 import ma.emsi.taskmanager.model.TypeTache;
 
 import java.sql.Connection;
@@ -25,7 +25,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * DAO JDBC polymorphe pour la hiérarchie Tache (TacheDeveloppement, TacheBug, TacheDocumentation).
+ * DAO JDBC polymorphe pour la hiérarchie universelle Tache
+ * (TacheStandard, TacheIncident, TacheLivrable).
  * Toutes les requêtes utilisent PreparedStatement (?) et try-with-resources.
  */
 public class TacheDao implements Repository<Tache, Integer> {
@@ -33,9 +34,9 @@ public class TacheDao implements Repository<Tache, Integer> {
     private static final String COLONNES = """
         id, titre, description, type_tache, statut, priorite, date_creation, date_echeance,
         duree_estimee_heures, heures_passees, tags, projet_id, membre_id,
-        langage, branche_git, points_complexite,
-        severite, environnement, reproductible,
-        type_doc, nb_pages_estime, public_cible
+        domaine, contexte_lieu, points_effort,
+        severite, cause_probable, impact_bloquant,
+        type_livrable, lien_ressource, validation_requise
         """;
 
     @Override
@@ -105,9 +106,9 @@ public class TacheDao implements Repository<Tache, Integer> {
             INSERT INTO taches (
                 titre, description, type_tache, statut, priorite, date_creation, date_echeance,
                 duree_estimee_heures, heures_passees, tags, projet_id, membre_id,
-                langage, branche_git, points_complexite,
-                severite, environnement, reproductible,
-                type_doc, nb_pages_estime, public_cible
+                domaine, contexte_lieu, points_effort,
+                severite, cause_probable, impact_bloquant,
+                type_livrable, lien_ressource, validation_requise
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
         try (Connection cnx = DatabaseConnection.getConnection();
@@ -131,9 +132,9 @@ public class TacheDao implements Repository<Tache, Integer> {
                 titre = ?, description = ?, type_tache = ?, statut = ?, priorite = ?,
                 date_creation = ?, date_echeance = ?, duree_estimee_heures = ?, heures_passees = ?,
                 tags = ?, projet_id = ?, membre_id = ?,
-                langage = ?, branche_git = ?, points_complexite = ?,
-                severite = ?, environnement = ?, reproductible = ?,
-                type_doc = ?, nb_pages_estime = ?, public_cible = ?
+                domaine = ?, contexte_lieu = ?, points_effort = ?,
+                severite = ?, cause_probable = ?, impact_bloquant = ?,
+                type_livrable = ?, lien_ressource = ?, validation_requise = ?
             WHERE id = ?
             """;
         try (Connection cnx = DatabaseConnection.getConnection();
@@ -198,23 +199,23 @@ public class TacheDao implements Repository<Tache, Integer> {
         ps.setInt(15, 3);
         ps.setNull(16, Types.VARCHAR);
         ps.setNull(17, Types.VARCHAR);
-        ps.setBoolean(18, true);
+        ps.setBoolean(18, false);
         ps.setNull(19, Types.VARCHAR);
-        ps.setInt(20, 5);
-        ps.setNull(21, Types.VARCHAR);
+        ps.setNull(20, Types.VARCHAR);
+        ps.setBoolean(21, true);
 
-        if (tache instanceof TacheDeveloppement dev) {
-            ps.setString(13, dev.getLangage());
-            ps.setString(14, dev.getBrancheGit());
-            ps.setInt(15, dev.getPointsComplexite());
-        } else if (tache instanceof TacheBug bug) {
-            ps.setString(16, bug.getSeverite().name());
-            ps.setString(17, bug.getEnvironnement());
-            ps.setBoolean(18, bug.isReproductible());
-        } else if (tache instanceof TacheDocumentation doc) {
-            ps.setString(19, doc.getTypeDoc());
-            ps.setInt(20, doc.getNbPagesEstime());
-            ps.setString(21, doc.getPublicCible());
+        if (tache instanceof TacheStandard std) {
+            ps.setString(13, std.getDomaine());
+            ps.setString(14, std.getContexteLieu());
+            ps.setInt(15, std.getPointsEffort());
+        } else if (tache instanceof TacheIncident inc) {
+            ps.setString(16, inc.getSeverite().name());
+            ps.setString(17, inc.getCauseProbable());
+            ps.setBoolean(18, inc.isImpactBloquant());
+        } else if (tache instanceof TacheLivrable liv) {
+            ps.setString(19, liv.getTypeLivrable());
+            ps.setString(20, liv.getLienRessource());
+            ps.setBoolean(21, liv.isValidationRequise());
         }
     }
 
@@ -235,32 +236,32 @@ public class TacheDao implements Repository<Tache, Integer> {
         Integer membreId = rs.wasNull() ? null : membreRaw;
 
         return switch (type) {
-            case DEV -> new TacheDeveloppement(
+            case STANDARD -> new TacheStandard(
                     id, titre, description, statut, priorite, dateCreation, dateEcheance,
                     dureeEstimee, heuresPassees, tags, projetId, membreId,
-                    rs.getString("langage"),
-                    rs.getString("branche_git"),
-                    rs.getInt("points_complexite")
+                    rs.getString("domaine"),
+                    rs.getString("contexte_lieu"),
+                    rs.getInt("points_effort")
             );
-            case BUG -> {
+            case INCIDENT -> {
                 String sevTxt = rs.getString("severite");
-                SeveriteBug sev = (sevTxt != null && !sevTxt.isBlank())
-                        ? SeveriteBug.valueOf(sevTxt)
-                        : SeveriteBug.MAJEURE;
-                yield new TacheBug(
+                SeveriteIncident sev = (sevTxt != null && !sevTxt.isBlank())
+                        ? SeveriteIncident.valueOf(sevTxt)
+                        : SeveriteIncident.MAJEURE;
+                yield new TacheIncident(
                         id, titre, description, statut, priorite, dateCreation, dateEcheance,
                         dureeEstimee, heuresPassees, tags, projetId, membreId,
                         sev,
-                        rs.getString("environnement"),
-                        rs.getBoolean("reproductible")
+                        rs.getString("cause_probable"),
+                        rs.getBoolean("impact_bloquant")
                 );
             }
-            case DOC -> new TacheDocumentation(
+            case LIVRABLE -> new TacheLivrable(
                     id, titre, description, statut, priorite, dateCreation, dateEcheance,
                     dureeEstimee, heuresPassees, tags, projetId, membreId,
-                    rs.getString("type_doc"),
-                    rs.getInt("nb_pages_estime"),
-                    rs.getString("public_cible")
+                    rs.getString("type_livrable"),
+                    rs.getString("lien_ressource"),
+                    rs.getBoolean("validation_requise")
             );
         };
     }

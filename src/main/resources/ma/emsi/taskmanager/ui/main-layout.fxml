@@ -17,7 +17,7 @@
     <left>
         <VBox prefWidth="248.0" spacing="10.0" styleClass="sidebar">
             <Label text="SmartTask AI" styleClass="brand-title"/>
-            <Label text="Projet Java Avancé · MySQL &amp; IA" styleClass="brand-subtitle"/>
+            <Label text="Gestion Universelle · Kanban &amp; IA" styleClass="brand-subtitle"/>
 
             <Separator opacity="0.2">
                 <VBox.margin>

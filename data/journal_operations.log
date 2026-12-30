@@ -30,3 +30,52 @@
 [2026-12-28 18:00:27] [IA_RECOMMANDATION] Tâche « Corriger crash bloquant MySQL en production » -> Youssef Bennani (Moteur IA Heuristique Local (Scoring Multicritère))
 [2026-12-28 18:00:27] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
 [2026-12-28 18:00:29] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 14:31:46] [INFO] Démarrage de l'application en mode Console.
+[2026-12-29 14:32:40] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-29 14:50:12] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 14:51:40] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 14:52:50] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 14:55:16] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:16:34] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:19:26] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:26:10] [AJOUT_TACHE] [Tâche Standard] #11 « Préparer l'accueil des invités d'honneur » (À faire, Haute)
+[2026-12-29 15:26:10] [SUPPRESSION_TACHE] Tâche #11 « Préparer l'accueil des invités d'honneur » supprimée.
+[2026-12-29 15:26:10] [EXPORT_CSV] 10 tâche(s) exportée(s) vers C:\Users\hokak\IdeaProjects\TaskManager\data\export_taches.csv
+[2026-12-29 15:26:10] [RAPPORT_TXT] Rapport synthétique généré dans C:\Users\hokak\IdeaProjects\TaskManager\data\rapport_projet.txt
+[2026-12-29 15:26:10] [SERIALISATION] 10 tâche(s) sérialisée(s) dans C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-29 15:26:10] [DESERIALISATION] 10 tâche(s) relue(s) depuis C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-29 15:26:11] [SIMULATION_THREADS] Pool 4 threads : 4 tâches traitées, 33.90h/35.00h consommées en 114 ms (cohérence=true)
+[2026-12-29 15:26:11] [IA_DECOUPAGE_LOCAL] 5 sous-tâches générées localement pour « Organiser un gala de remise des diplômes avec traiteur et sponsors »
+[2026-12-29 15:26:11] [IA_RECOMMANDATION] Tâche « Retard bloquant du fournisseur de sonorisation » [Incident / Blocage / Événementiel] -> Badr Tazi (Moteur IA Heuristique Local (Scoring Universel))
+[2026-12-29 15:26:11] [IA_RECOMMANDATION] Tâche « Présentation PDF du mémoire de fin d'études » [Livrable / Jalon / Études] -> Omar Idrissi (Moteur IA Heuristique Local (Scoring Universel))
+[2026-12-29 15:26:11] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:26:57] [AJOUT_TACHE] [Tâche Standard] #11 « Préparer l'accueil des invités d'honneur » (À faire, Haute)
+[2026-12-29 15:26:57] [SUPPRESSION_TACHE] Tâche #11 « Préparer l'accueil des invités d'honneur » supprimée.
+[2026-12-29 15:26:57] [EXPORT_CSV] 10 tâche(s) exportée(s) vers C:\Users\hokak\IdeaProjects\TaskManager\data\export_taches.csv
+[2026-12-29 15:26:57] [RAPPORT_TXT] Rapport synthétique généré dans C:\Users\hokak\IdeaProjects\TaskManager\data\rapport_projet.txt
+[2026-12-29 15:26:57] [SERIALISATION] 10 tâche(s) sérialisée(s) dans C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-29 15:26:57] [DESERIALISATION] 10 tâche(s) relue(s) depuis C:\Users\hokak\IdeaProjects\TaskManager\data\sauvegarde_taches.ser
+[2026-12-29 15:26:57] [SIMULATION_THREADS] Pool 4 threads : 4 tâches traitées, 33.90h/35.00h consommées en 100 ms (cohérence=true)
+[2026-12-29 15:26:57] [IA_DECOUPAGE_LOCAL] 5 sous-tâches générées localement pour « Organiser un gala de remise des diplômes avec traiteur et sponsors »
+[2026-12-29 15:26:57] [IA_RECOMMANDATION] Tâche « Retard bloquant du fournisseur de sonorisation » [Incident / Blocage / Événementiel] -> Badr Tazi (Moteur IA Heuristique Local (Scoring Universel))
+[2026-12-29 15:26:57] [IA_RECOMMANDATION] Tâche « Présentation PDF du mémoire de fin d'études » [Livrable / Jalon / Études] -> Omar Idrissi (Moteur IA Heuristique Local (Scoring Universel))
+[2026-12-29 15:26:57] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:27:00] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:29:31] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-29 15:29:42] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:30:09] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-29 15:30:17] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:30:20] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:31:46] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:32:13] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-29 15:33:31] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:33:31] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 15:33:55] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 16:18:05] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-29 16:19:54] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-29 16:22:56] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-30 09:26:03] [INFO] Démarrage de l'application en mode Console.
+[2026-12-30 09:26:23] [INFO] Démarrage de l'application en mode Console.
+[2026-12-30 09:26:39] [INFO] Ouverture de l'interface graphique JavaFX.
+[2026-12-30 09:27:27] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement
+[2026-12-30 09:34:59] [IA_AUDIT_LOCAL] Diagnostic stratégique généré localement

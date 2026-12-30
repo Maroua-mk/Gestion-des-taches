@@ -50,7 +50,7 @@
                 <Label text="Projet cible :"/>
                 <ComboBox fx:id="cmbProjetCible" prefWidth="240.0"/>
                 <TextField fx:id="txtObjectifDecoupage" HBox.hgrow="ALWAYS"
-                           promptText="Ex: Système d'authentification JWT, tableau de bord analytique et audit sécurité"/>
+                           promptText="Ex: Organiser un gala étudiant, lancer une campagne marketing ou préparer un mémoire"/>
                 <Button fx:id="btnGenererTaches" onAction="#genererSousTaches" styleClass="btn-ai"
                         text="✨ Découper"/>
             </HBox>

@@ -1,9 +1,10 @@
 package ma.emsi.taskmanager.model;
 
 /**
- * Niveaux de sévérité spécifiques aux tâches de type Bug.
+ * Niveaux de sévérité applicables aux tâches de type Incident / Blocage,
+ * quel que soit le domaine (IT, Événementiel, Marketing, Études, RH, Logistique...).
  */
-public enum SeveriteBug {
+public enum SeveriteIncident {
     MINEURE("Mineure", 1.10, 8),
     MAJEURE("Majeure", 1.30, 20),
     CRITIQUE("Critique", 1.60, 35),
@@ -13,7 +14,7 @@ public enum SeveriteBug {
     private final double coefficientCharge;
     private final int bonusUrgence;
 
-    SeveriteBug(String libelle, double coefficientCharge, int bonusUrgence) {
+    SeveriteIncident(String libelle, double coefficientCharge, int bonusUrgence) {
         this.libelle = libelle;
         this.coefficientCharge = coefficientCharge;
         this.bonusUrgence = bonusUrgence;

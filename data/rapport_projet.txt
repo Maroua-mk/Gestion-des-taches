@@ -1,11 +1,11 @@
 ================================================================================
                RAPPORT EXÉCUTIF — SMARTTASK MANAGER (JAVA AVANCÉ)               
 ================================================================================
-Généré le : 2026-12-28 18:00:27
+Généré le : 2026-12-29 15:26:57
 Projets : 3 | Membres : 5 | Tâches totales : 10
 Taux d'achèvement global : 30.0 %
-Charge effective totale  : 104.57 h (Heures déjà passées : 38.00 h)
-Tâches en retard         : 2 | Bugs critiques/bloquants actifs : 1
+Charge effective totale  : 94.23 h (Heures déjà passées : 34.00 h)
+Tâches en retard         : 2 | Incidents critiques/bloquants actifs : 1
 
 --- 1. RÉPARTITION PAR STATUT ---
   À faire         : 4 tâche(s)
@@ -19,37 +19,37 @@ Tâches en retard         : 2 | Bugs critiques/bloquants actifs : 1
   Priorité Moyenne    : 3 tâche(s)
   Priorité Haute      : 5 tâche(s)
   Priorité Critique   : 2 tâche(s)
-  Type Développement   : 67.32 h de charge effective
-  Type Correction Bug  : 22.75 h de charge effective
-  Type Documentation   : 14.50 h de charge effective
+  Type Tâche Standard  : 56.64 h de charge effective
+  Type Incident / Blocage : 24.36 h de charge effective
+  Type Livrable / Jalon : 13.23 h de charge effective
 
 --- 3. CHARGE ACTIVE RESTANTE PAR MEMBRE ---
-  Salma Chraibi              :  21.30 h restantes
-  Amina El Fassi             :  16.80 h restantes
-  Omar Idrissi               :  12.48 h restantes
-  Badr Tazi                  :   7.70 h restantes
+  Youssef Bennani            :  18.20 h restantes
+  Salma Chraibi              :  17.30 h restantes
+  Omar Idrissi               :  12.15 h restantes
+  Badr Tazi                  :   9.20 h restantes
 
 --- 4. LISTE DÉTAILLÉE DES TÂCHES (TRIÉES PAR URGENCE) ---
 ID   TYPE  TITRE                              STATUT       PRIORITÉ   ÉCHÉANCE     EFF.(h)  SCORE  
 --------------------------------------------------------------------------------
-#6   BUG   Fuite de connexions SQL sous f...  En cours     Critique   2026-12-22    11.70h   174
-     Projet: PRJ-SEC | Assigné: Badr Tazi | Sévérité: Bloquante | Env: Production XAMPP | Reproductible: Oui
-#8   BUG   Gel temporaire UI lors d'analy...  À faire      Haute      2026-12-26     6.50h   113
-     Projet: PRJ-MOB | Assigné: Salma Chraibi | Sévérité: Majeure | Env: Desktop JavaFX | Reproductible: Oui
-#2   DEV   Moteur analytique 100% API Stream  En cours     Critique   2027-01-05    13.20h    88
-     Projet: PRJ-ERP | Assigné: Amina El Fassi | Langage: Java 21 | Branche: feature/stream-analytics | Complexité: 8 pts
-#4   DEV   Connecteur Assistant IA Gemini...  En cours     Haute      2027-01-08    11.88h    70
-     Projet: PRJ-MOB | Assigné: Omar Idrissi | Langage: Java 21 | Branche: feature/ai-assistant | Complexité: 8 pts
-#3   DEV   Tableau de bord JavaFX multi-é...  À faire      Haute      2027-01-12    16.80h    64
-     Projet: PRJ-ERP | Assigné: Salma Chraibi | Langage: JavaFX / FXML | Branche: feature/javafx-dashboard | Complexité: 5 pts
-#5   DEV   Simulateur concurrent Executor...  À faire      Moyenne    2027-01-10     9.60h    46
-     Projet: PRJ-ERP | Assigné: Amina El Fassi | Langage: Java 21 | Branche: feature/thread-simulator | Complexité: 5 pts
-#10  DOC   Guide d'installation XAMPP, Ma...  À faire      Moyenne    2027-01-14     6.10h    44
-     Projet: PRJ-ERP | Assigné: Omar Idrissi | Type: Guide Utilisateur | ~8 page(s) | Cible: Évaluateur & Développeurs
-#9   DOC   Dossier d'architecture & Diagr...  Terminée     Haute      2026-11-15     8.40h     0
-     Projet: PRJ-ERP | Assigné: Omar Idrissi | Type: UML & Architecture | ~12 page(s) | Cible: Enseignant & Équipe
-#1   DEV   Implémenter la couche DAO géné...  Terminée     Haute      2026-11-25    15.84h     0
-     Projet: PRJ-ERP | Assigné: Youssef Bennani | Langage: Java 21 | Branche: feature/jdbc-dao-layer | Complexité: 8 pts
-#7   BUG   Décalage d'encodage UTF-8 à l'...  Terminée     Moyenne    2026-12-02     4.55h     0
-     Projet: PRJ-ERP | Assigné: Youssef Bennani | Sévérité: Majeure | Env: Windows 11 | Reproductible: Oui
+#6   INCIDENT Retard de livraison du prestat...  En cours     Critique   2026-12-23    11.70h   186
+     Projet: PRJ-CONF | Assigné: Badr Tazi | Sévérité: Bloquante | Cause: Rupture de stock chez le prestataire audiovisuel | Bloquant: Oui
+#7   INCIDENT Lenteur critique lors de l'exp...  À faire      Haute      2026-12-27     9.36h   125
+     Projet: PRJ-APP | Assigné: Youssef Bennani | Sévérité: Majeure | Cause: Requête SQL non indexée et traitement synchrone | Bloquant: Oui
+#3   STANDARD Configurer l'espace client et ...  En cours     Critique   2027-01-06    15.84h    88
+     Projet: PRJ-APP | Assigné: Youssef Bennani | Domaine: IT | Contexte: Infrastructure Cloud / XAMPP | Effort: 8 pts
+#2   STANDARD Concevoir le calendrier éditor...  En cours     Haute      2027-01-08    12.00h    64
+     Projet: PRJ-MKT | Assigné: Salma Chraibi | Domaine: Marketing | Contexte: Studio Créatif / Distanciel | Effort: 5 pts
+#5   STANDARD Organiser le shooting photo de...  À faire      Haute      2027-01-11    10.80h    64
+     Projet: PRJ-MKT | Assigné: Salma Chraibi | Domaine: Design | Contexte: Studio Casablanca | Effort: 5 pts
+#4   STANDARD Préparer les ateliers CV et en...  À faire      Moyenne    2027-01-18     8.40h    46
+     Projet: PRJ-CONF | Assigné: Omar Idrissi | Domaine: Études & RH | Contexte: Salles B10-B14 | Effort: 5 pts
+#10  LIVRABLE Guide d'accueil RH & Réunion d...  À faire      Moyenne    2027-01-19     5.75h    46
+     Projet: PRJ-APP | Assigné: Omar Idrissi | Livrable: Livret PDF & Réunion | Ressource: docs/onboarding_rh_2027.pdf | Validation: Requise
+#9   LIVRABLE Dossier de sponsoring et prése...  Terminée     Haute      2026-11-20     7.48h     0
+     Projet: PRJ-CONF | Assigné: Amina El Fassi | Livrable: Présentation & Budget PDF | Ressource: https://drive.emsi.ma/forum-2027/dossier-sponsors.pdf | Validation: Requise
+#1   STANDARD Réserver l'amphithéâtre et nég...  Terminée     Haute      2026-11-24     9.60h     0
+     Projet: PRJ-CONF | Assigné: Badr Tazi | Domaine: Événementiel | Contexte: Campus Principal | Effort: 5 pts
+#8   INCIDENT Erreur d'impression sur le pre...  Terminée     Moyenne    2026-12-06     3.30h     0
+     Projet: PRJ-MKT | Assigné: Salma Chraibi | Sévérité: Mineure | Cause: Profil colorimétrique RVB au lieu de CMJN | Bloquant: Non
 ================================================================================

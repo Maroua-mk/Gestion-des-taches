@@ -18,7 +18,7 @@ import java.sql.Statement;
 /**
  * Gestionnaire centralisé de connexion JDBC MySQL (XAMPP).
  * Centralise l'URL, l'utilisateur et le mot de passe en un seul point (Chapitre 5 — JDBC)
- * et initialise automatiquement le schéma si la base n'a pas encore été créée.
+ * et initialise ou met à jour automatiquement le schéma si la base n'est pas encore prête.
  */
 public final class DatabaseConnection {
 
@@ -54,7 +54,8 @@ public final class DatabaseConnection {
 
     /**
      * Crée automatiquement la base gestion_taches, ses tables et ses données initiales
-     * si elles n'existent pas encore dans MySQL XAMPP.
+     * si elles n'existent pas encore (ou met à jour automatiquement le schéma si une ancienne
+     * structure de table taches est détectée).
      */
     public static synchronized void initialiserBaseSiNecessaire() {
         if (baseInitialisee) {
@@ -83,6 +84,14 @@ public final class DatabaseConnection {
                 AppConfig.getDbPassword())) {
 
             creerTablesSiAbsentes(cnxBase);
+
+            // Si une ancienne version de la table taches existe sans la colonne universelle "domaine",
+            // réinitialise proprement vers le nouveau schéma universel.
+            if (!colonneExiste(cnxBase, "taches", "domaine")) {
+                reinitialiserDepuisScriptSql();
+                return;
+            }
+
             if (tableProjetsEstVide(cnxBase)) {
                 chargerDonneesInitialesDepuisScript(cnxBase);
             }
@@ -153,15 +162,15 @@ public final class DatabaseConnection {
                     tags VARCHAR(300) NOT NULL DEFAULT '',
                     projet_id INT NOT NULL,
                     membre_id INT NULL,
-                    langage VARCHAR(60) NULL,
-                    branche_git VARCHAR(120) NULL,
-                    points_complexite INT NOT NULL DEFAULT 3,
+                    domaine VARCHAR(80) NULL,
+                    contexte_lieu VARCHAR(120) NULL,
+                    points_effort INT NOT NULL DEFAULT 3,
                     severite VARCHAR(25) NULL,
-                    environnement VARCHAR(80) NULL,
-                    reproductible BOOLEAN NOT NULL DEFAULT TRUE,
-                    type_doc VARCHAR(60) NULL,
-                    nb_pages_estime INT NOT NULL DEFAULT 5,
-                    public_cible VARCHAR(80) NULL,
+                    cause_probable VARCHAR(180) NULL,
+                    impact_bloquant BOOLEAN NOT NULL DEFAULT FALSE,
+                    type_livrable VARCHAR(80) NULL,
+                    lien_ressource VARCHAR(255) NULL,
+                    validation_requise BOOLEAN NOT NULL DEFAULT TRUE,
                     CONSTRAINT fk_tache_projet FOREIGN KEY (projet_id) REFERENCES projets(id) ON DELETE CASCADE,
                     CONSTRAINT fk_tache_membre FOREIGN KEY (membre_id) REFERENCES membres(id) ON DELETE SET NULL
                 ) DEFAULT CHARSET = utf8mb4
@@ -181,6 +190,21 @@ public final class DatabaseConnection {
         }
     }
 
+    private static boolean colonneExiste(Connection cnx, String table, String colonne) throws SQLException {
+        String sql = """
+            SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?
+            """;
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, AppConfig.getDbName());
+            ps.setString(2, table);
+            ps.setString(3, colonne);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
     private static boolean tableProjetsEstVide(Connection cnx) throws SQLException {
         String sql = "SELECT COUNT(*) FROM projets";
         try (PreparedStatement ps = cnx.prepareStatement(sql);
@@ -197,7 +221,6 @@ public final class DatabaseConnection {
         try {
             executerScriptSql(cnx, cheminScript, true);
         } catch (IOException | SQLException ignored) {
-            // Si le script n'est pas trouvé dans le répertoire courant, la base reste valide et prête à l'emploi
         }
     }
 

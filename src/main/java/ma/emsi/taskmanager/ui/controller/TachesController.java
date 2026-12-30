@@ -6,6 +6,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -18,16 +19,23 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import ma.emsi.taskmanager.model.Commentaire;
 import ma.emsi.taskmanager.model.Membre;
 import ma.emsi.taskmanager.model.Priorite;
 import ma.emsi.taskmanager.model.Projet;
-import ma.emsi.taskmanager.model.SeveriteBug;
+import ma.emsi.taskmanager.model.SeveriteIncident;
 import ma.emsi.taskmanager.model.StatutTache;
 import ma.emsi.taskmanager.model.Tache;
-import ma.emsi.taskmanager.model.TacheBug;
-import ma.emsi.taskmanager.model.TacheDeveloppement;
-import ma.emsi.taskmanager.model.TacheDocumentation;
+import ma.emsi.taskmanager.model.TacheIncident;
+import ma.emsi.taskmanager.model.TacheLivrable;
+import ma.emsi.taskmanager.model.TacheStandard;
 import ma.emsi.taskmanager.model.TypeTache;
 import ma.emsi.taskmanager.service.ServiceContext;
 
@@ -39,10 +47,22 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Contrôleur de l'écran 2 : Gestion CRUD polymorphe des Tâches, filtrage Stream, aide IA et commentaires.
- * Règle respectée : on modifie l'ObservableList, zéro SQL dans l'interface.
+ * Contrôleur de l'écran 2 : Gestion CRUD polymorphe des Tâches (Standard, Incident, Livrable),
+ * bascule dynamique Vue Liste (TableView) <-> Tableau Kanban 3 colonnes (style Jira / Trello),
+ * filtrage Stream, aide IA agnostique et commentaires.
  */
 public class TachesController {
+
+    // Sélecteur Liste / Kanban
+    @FXML private ToggleButton btnVueListe;
+    @FXML private ToggleButton btnVueKanban;
+    @FXML private HBox paneKanban;
+    @FXML private Label lblColAFaire;
+    @FXML private Label lblColEnCours;
+    @FXML private Label lblColTerminee;
+    @FXML private VBox colonneKanbanAFaire;
+    @FXML private VBox colonneKanbanEnCours;
+    @FXML private VBox colonneKanbanTerminee;
 
     // Barre de filtres
     @FXML private TextField txtRecherche;
@@ -97,18 +117,23 @@ public class TachesController {
     private Map<Integer, Projet> indexProjets = new HashMap<>();
     private Map<Integer, Membre> indexMembres = new HashMap<>();
     private Integer idTacheEnEdition = null;
+    private Tache tacheSelectionnee = null;
     private LocalDate dateCreationEnEdition = LocalDate.now();
 
     @FXML
     private void initialize() {
+        ToggleGroup groupeVues = new ToggleGroup();
+        btnVueListe.setToggleGroup(groupeVues);
+        btnVueKanban.setToggleGroup(groupeVues);
+        btnVueListe.setSelected(true);
+
         configurerColonnesTableau();
         chargerListesDeroulantes();
         tableTaches.setItems(tachesAffichees);
 
         tableTaches.getSelectionModel().selectedItemProperty().addListener((obs, ancienne, selection) -> {
             if (selection != null) {
-                remplirFormulaireDepuisTache(selection);
-                chargerCommentaires(selection.getId());
+                selectionnerTachePourEdition(selection);
             }
         });
 
@@ -116,6 +141,31 @@ public class TachesController {
 
         nouveauFormulaire();
         rechargerDepuisBase();
+    }
+
+    @FXML
+    public void basculerVueListe() {
+        btnVueListe.setSelected(true);
+        tableTaches.setVisible(true);
+        tableTaches.setManaged(true);
+        paneKanban.setVisible(false);
+        paneKanban.setManaged(false);
+    }
+
+    @FXML
+    public void basculerVueKanban() {
+        btnVueKanban.setSelected(true);
+        tableTaches.setVisible(false);
+        tableTaches.setManaged(false);
+        paneKanban.setVisible(true);
+        paneKanban.setManaged(true);
+        construireTableauKanban(tachesAffichees);
+    }
+
+    private void selectionnerTachePourEdition(Tache selection) {
+        tacheSelectionnee = selection;
+        remplirFormulaireDepuisTache(selection);
+        chargerCommentaires(selection.getId());
     }
 
     private void configurerColonnesTableau() {
@@ -182,6 +232,143 @@ public class TachesController {
         );
         tachesAffichees.setAll(filtrees);
         lblResultatsFiltre.setText("Tâches affichées : " + filtrees.size() + " / " + toutes.size());
+        construireTableauKanban(filtrees);
+    }
+
+    private void construireTableauKanban(List<Tache> taches) {
+        colonneKanbanAFaire.getChildren().clear();
+        colonneKanbanEnCours.getChildren().clear();
+        colonneKanbanTerminee.getChildren().clear();
+
+        int nbAFaire = 0;
+        int nbEnCours = 0;
+        int nbTerminee = 0;
+
+        for (Tache t : taches) {
+            VBox carte = creerCarteKanban(t);
+            StatutTache s = t.getStatut();
+            if (s == StatutTache.TERMINEE) {
+                colonneKanbanTerminee.getChildren().add(carte);
+                nbTerminee++;
+            } else if (s == StatutTache.EN_COURS || s == StatutTache.EN_REVUE) {
+                colonneKanbanEnCours.getChildren().add(carte);
+                nbEnCours++;
+            } else {
+                colonneKanbanAFaire.getChildren().add(carte);
+                nbAFaire++;
+            }
+        }
+
+        lblColAFaire.setText("📌 À faire (" + nbAFaire + ")");
+        lblColEnCours.setText("⚙ En cours (" + nbEnCours + ")");
+        lblColTerminee.setText("✅ Terminée (" + nbTerminee + ")");
+    }
+
+    private VBox creerCarteKanban(Tache t) {
+        VBox carte = new VBox(6.0);
+        carte.getStyleClass().add("kanban-card");
+        carte.setStyle("-fx-border-color: " + couleurAccentPriorite(t.getPriorite())
+                + " #e2e8f0 #e2e8f0 #e2e8f0; -fx-border-width: 3 1 1 1;");
+
+        // Ligne 1 : Badges Type + Priorité + Retard / Statut spécial
+        FlowPane badges = new FlowPane(6.0, 4.0);
+        Label badgeType = new Label(t.getTypeTache().name());
+        badgeType.getStyleClass().add(switch (t.getTypeTache()) {
+            case STANDARD -> "badge-standard";
+            case INCIDENT -> "badge-incident";
+            case LIVRABLE -> "badge-livrable";
+        });
+
+        Label badgePrio = new Label(t.getPriorite().getLibelle());
+        badgePrio.getStyleClass().add(switch (t.getPriorite()) {
+            case CRITIQUE -> "badge-prio-critique";
+            case HAUTE -> "badge-prio-haute";
+            case MOYENNE -> "badge-prio-moyenne";
+            case BASSE -> "badge-prio-basse";
+        });
+        badges.getChildren().addAll(badgeType, badgePrio);
+
+        if (t.estEnRetard()) {
+            Label badgeRetard = new Label("⚠ Retard");
+            badgeRetard.getStyleClass().add("badge-incident");
+            badges.getChildren().add(badgeRetard);
+        } else if (t.getStatut() == StatutTache.BLOQUEE) {
+            Label badgeBloque = new Label("⛔ Bloquée");
+            badgeBloque.getStyleClass().add("badge-incident");
+            badges.getChildren().add(badgeBloque);
+        } else if (t.getStatut() == StatutTache.EN_REVUE) {
+            Label badgeRevue = new Label("👁 En revue");
+            badgeRevue.getStyleClass().add("badge-livrable");
+            badges.getChildren().add(badgeRevue);
+        }
+
+        // Ligne 2 : Titre + détail spécifique
+        Label lblTitre = new Label("#" + t.getId() + " " + t.getTitre());
+        lblTitre.getStyleClass().add("kanban-card-title");
+        lblTitre.setWrapText(true);
+
+        Label lblDetail = new Label(t.getDetailsSpecifiques());
+        lblDetail.getStyleClass().add("kanban-card-meta");
+        lblDetail.setWrapText(true);
+
+        // Ligne 3 : Responsable, Projet et Échéance
+        Projet proj = indexProjets.get(t.getProjetId());
+        Membre mem = t.getMembreId() != null ? indexMembres.get(t.getMembreId()) : null;
+        Label lblMeta = new Label("📁 " + (proj != null ? proj.getCode() : "#" + t.getProjetId())
+                + "  ·  👤 " + (mem != null ? mem.getNom() : "Non assigné")
+                + "  ·  📅 " + t.getDateEcheance());
+        lblMeta.getStyleClass().add("kanban-card-meta");
+        lblMeta.setWrapText(true);
+
+        // Ligne 4 : Boutons de déplacement rapide entre colonnes (mise à jour directe MySQL)
+        HBox actions = new HBox(6.0);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        if (t.getStatut() == StatutTache.TERMINEE) {
+            Button btnRouvrir = creerBoutonKanban("↺ En cours", () -> deplacerCarteKanban(t, StatutTache.EN_COURS));
+            Button btnAFaire = creerBoutonKanban("◀ À faire", () -> deplacerCarteKanban(t, StatutTache.A_FAIRE));
+            actions.getChildren().addAll(btnAFaire, spacer, btnRouvrir);
+        } else if (t.getStatut() == StatutTache.EN_COURS || t.getStatut() == StatutTache.EN_REVUE) {
+            Button btnGauche = creerBoutonKanban("◀ À faire", () -> deplacerCarteKanban(t, StatutTache.A_FAIRE));
+            Button btnTerminer = creerBoutonKanban("Terminer ✓", () -> deplacerCarteKanban(t, StatutTache.TERMINEE));
+            actions.getChildren().addAll(btnGauche, spacer, btnTerminer);
+        } else {
+            Button btnDemarrer = creerBoutonKanban("En cours ▶", () -> deplacerCarteKanban(t, StatutTache.EN_COURS));
+            Button btnTerminer = creerBoutonKanban("Terminer ✓", () -> deplacerCarteKanban(t, StatutTache.TERMINEE));
+            actions.getChildren().addAll(btnDemarrer, spacer, btnTerminer);
+        }
+
+        carte.getChildren().addAll(badges, lblTitre, lblDetail, lblMeta, actions);
+        carte.setOnMouseClicked(event -> selectionnerTachePourEdition(t));
+        return carte;
+    }
+
+    private Button creerBoutonKanban(String texte, Runnable action) {
+        Button btn = new Button(texte);
+        btn.getStyleClass().add("btn-kanban-move");
+        btn.setOnAction(e -> {
+            e.consume();
+            action.run();
+        });
+        return btn;
+    }
+
+    private void deplacerCarteKanban(Tache tache, StatutTache nouveauStatut) {
+        ctx.getTacheService().changerStatut(tache.getId(), nouveauStatut);
+        rechargerDepuisBase();
+        MainLayoutController.notifierAction("Kanban : tâche #" + tache.getId()
+                + " déplacée vers « " + nouveauStatut.getLibelle() + " » (MySQL mis à jour).");
+    }
+
+    private String couleurAccentPriorite(Priorite p) {
+        return switch (p) {
+            case CRITIQUE -> "#dc2626";
+            case HAUTE -> "#ea580c";
+            case MOYENNE -> "#2563eb";
+            case BASSE -> "#10b981";
+        };
     }
 
     @FXML
@@ -197,31 +384,31 @@ public class TachesController {
 
     @FXML
     public void actualiserChampsSpecifiques() {
-        TypeTache type = champType.getValue() != null ? champType.getValue() : TypeTache.DEV;
+        TypeTache type = champType.getValue() != null ? champType.getValue() : TypeTache.STANDARD;
         switch (type) {
-            case DEV -> {
-                lblSpec1.setText("Langage");
-                champSpec1.setPromptText("Java 21");
-                lblSpec2.setText("Branche Git");
-                champSpec2.setPromptText("feature/module");
-                lblSpec3.setText("Complexité (1..13)");
+            case STANDARD -> {
+                lblSpec1.setText("Domaine");
+                champSpec1.setPromptText("IT, Marketing, Études, Événementiel, RH...");
+                lblSpec2.setText("Contexte / Lieu");
+                champSpec2.setPromptText("Hybride, Campus, En ligne...");
+                lblSpec3.setText("Effort (1..13)");
                 champSpec3.setPromptText("5");
             }
-            case BUG -> {
+            case INCIDENT -> {
                 lblSpec1.setText("Sévérité");
                 champSpec1.setPromptText("MINEURE / MAJEURE / CRITIQUE / BLOQUANTE");
-                lblSpec2.setText("Environnement");
-                champSpec2.setPromptText("Production XAMPP");
-                lblSpec3.setText("Reproductible");
+                lblSpec2.setText("Cause probable");
+                champSpec2.setPromptText("Retard prestataire, panne, budget...");
+                lblSpec3.setText("Bloquant ?");
                 champSpec3.setPromptText("true ou false");
             }
-            case DOC -> {
-                lblSpec1.setText("Type de doc");
-                champSpec1.setPromptText("UML & Architecture");
-                lblSpec2.setText("Pages estimées");
-                champSpec2.setPromptText("8");
-                lblSpec3.setText("Public cible");
-                champSpec3.setPromptText("Enseignant & Équipe");
+            case LIVRABLE -> {
+                lblSpec1.setText("Type livrable");
+                champSpec1.setPromptText("Rapport PDF, Présentation, Réunion...");
+                lblSpec2.setText("Lien / Ressource");
+                champSpec2.setPromptText("https://drive... ou docs/fichier.pdf");
+                lblSpec3.setText("Validation ?");
+                champSpec3.setPromptText("true ou false");
             }
         }
     }
@@ -229,6 +416,7 @@ public class TachesController {
     @FXML
     public void nouveauFormulaire() {
         idTacheEnEdition = null;
+        tacheSelectionnee = null;
         dateCreationEnEdition = LocalDate.now();
         tableTaches.getSelectionModel().clearSelection();
         lblTitreFormulaire.setText("Nouvelle Tâche");
@@ -237,15 +425,15 @@ public class TachesController {
             champProjet.setValue(champProjet.getItems().get(0));
         }
         champMembre.setValue(null);
-        champType.setValue(TypeTache.DEV);
+        champType.setValue(TypeTache.STANDARD);
         champPriorite.setValue(Priorite.MOYENNE);
         champStatut.setValue(StatutTache.A_FAIRE);
         champEcheance.setValue(LocalDate.now().plusDays(7));
         champDureeEstimee.setText("4.0");
         champHeuresPassees.setText("0.0");
         champTags.clear();
-        champSpec1.setText("Java 21");
-        champSpec2.setText("feature/tache");
+        champSpec1.setText("Organisation");
+        champSpec2.setText("Hybride");
         champSpec3.setText("5");
         champDescription.clear();
         lblConseilIA.setText("");
@@ -270,18 +458,18 @@ public class TachesController {
         champTags.setText(t.getTagsCsv());
         champDescription.setText(t.getDescription());
 
-        if (t instanceof TacheDeveloppement dev) {
-            champSpec1.setText(dev.getLangage());
-            champSpec2.setText(dev.getBrancheGit());
-            champSpec3.setText(String.valueOf(dev.getPointsComplexite()));
-        } else if (t instanceof TacheBug bug) {
-            champSpec1.setText(bug.getSeverite().name());
-            champSpec2.setText(bug.getEnvironnement());
-            champSpec3.setText(String.valueOf(bug.isReproductible()));
-        } else if (t instanceof TacheDocumentation doc) {
-            champSpec1.setText(doc.getTypeDoc());
-            champSpec2.setText(String.valueOf(doc.getNbPagesEstime()));
-            champSpec3.setText(doc.getPublicCible());
+        if (t instanceof TacheStandard std) {
+            champSpec1.setText(std.getDomaine());
+            champSpec2.setText(std.getContexteLieu());
+            champSpec3.setText(String.valueOf(std.getPointsEffort()));
+        } else if (t instanceof TacheIncident inc) {
+            champSpec1.setText(inc.getSeverite().name());
+            champSpec2.setText(inc.getCauseProbable());
+            champSpec3.setText(String.valueOf(inc.isImpactBloquant()));
+        } else if (t instanceof TacheLivrable liv) {
+            champSpec1.setText(liv.getTypeLivrable());
+            champSpec2.setText(liv.getLienRessource());
+            champSpec3.setText(String.valueOf(liv.isValidationRequise()));
         }
     }
 
@@ -312,7 +500,7 @@ public class TachesController {
                 return;
             }
 
-            TypeTache type = champType.getValue() != null ? champType.getValue() : TypeTache.DEV;
+            TypeTache type = champType.getValue() != null ? champType.getValue() : TypeTache.STANDARD;
             Priorite prio = champPriorite.getValue() != null ? champPriorite.getValue() : Priorite.MOYENNE;
             StatutTache statut = champStatut.getValue() != null ? champStatut.getValue() : StatutTache.A_FAIRE;
             LocalDate echeance = champEcheance.getValue() != null ? champEcheance.getValue() : LocalDate.now().plusDays(7);
@@ -322,30 +510,31 @@ public class TachesController {
             String desc = champDescription.getText();
 
             Tache entite = switch (type) {
-                case DEV -> {
-                    int pts = parserEntierSouple(champSpec3.getText(), 5);
-                    yield new TacheDeveloppement(
+                case STANDARD -> {
+                    int effort = parserEntierSouple(champSpec3.getText(), 5);
+                    yield new TacheStandard(
                             idTacheEnEdition, titre, desc, statut, prio, dateCreationEnEdition, echeance,
                             dureeEstimee, heuresPassees, tags, projet.getId(), membreId,
-                            champSpec1.getText(), champSpec2.getText(), pts
+                            champSpec1.getText(), champSpec2.getText(), effort
                     );
                 }
-                case BUG -> {
-                    SeveriteBug sev = parserSeveriteSouple(champSpec1.getText());
-                    boolean repro = !"false".equalsIgnoreCase(champSpec3.getText().trim())
+                case INCIDENT -> {
+                    SeveriteIncident sev = parserSeveriteSouple(champSpec1.getText());
+                    boolean bloquant = "true".equalsIgnoreCase(champSpec3.getText().trim())
+                            || "oui".equalsIgnoreCase(champSpec3.getText().trim());
+                    yield new TacheIncident(
+                            idTacheEnEdition, titre, desc, statut, prio, dateCreationEnEdition, echeance,
+                            dureeEstimee, heuresPassees, tags, projet.getId(), membreId,
+                            sev, champSpec2.getText(), bloquant
+                    );
+                }
+                case LIVRABLE -> {
+                    boolean validation = !"false".equalsIgnoreCase(champSpec3.getText().trim())
                             && !"non".equalsIgnoreCase(champSpec3.getText().trim());
-                    yield new TacheBug(
+                    yield new TacheLivrable(
                             idTacheEnEdition, titre, desc, statut, prio, dateCreationEnEdition, echeance,
                             dureeEstimee, heuresPassees, tags, projet.getId(), membreId,
-                            sev, champSpec2.getText(), repro
-                    );
-                }
-                case DOC -> {
-                    int pages = parserEntierSouple(champSpec2.getText(), 5);
-                    yield new TacheDocumentation(
-                            idTacheEnEdition, titre, desc, statut, prio, dateCreationEnEdition, echeance,
-                            dureeEstimee, heuresPassees, tags, projet.getId(), membreId,
-                            champSpec1.getText(), pages, champSpec3.getText()
+                            champSpec1.getText(), champSpec2.getText(), validation
                     );
                 }
             };
@@ -371,7 +560,7 @@ public class TachesController {
         }
 
         btnSuggestionIA.setDisable(true);
-        lblConseilIA.setText("Analyse IA en cours...");
+        lblConseilIA.setText("Analyse IA multi-domaines en cours...");
 
         Thread t = new Thread(() -> {
             var resultat = ctx.getAssistantIAService().recommanderAssignationEtPriorite(
@@ -387,6 +576,21 @@ public class TachesController {
                 champPriorite.setValue(rec.prioriteSuggeree());
                 champDureeEstimee.setText(String.valueOf(rec.dureeSuggereeHeures()));
                 champTags.setText(String.join(",", rec.tagsSuggeres()));
+
+                switch (rec.typeSuggere()) {
+                    case STANDARD -> champSpec1.setText(rec.domaineOuDetailSuggere());
+                    case INCIDENT -> {
+                        champSpec1.setText(rec.prioriteSuggeree() == Priorite.CRITIQUE ? "BLOQUANTE" : "MAJEURE");
+                        champSpec2.setText(rec.domaineOuDetailSuggere());
+                        champSpec3.setText(String.valueOf(rec.prioriteSuggeree() == Priorite.CRITIQUE));
+                    }
+                    case LIVRABLE -> {
+                        champSpec1.setText(rec.domaineOuDetailSuggere());
+                        champSpec2.setText("Dossier partagé");
+                        champSpec3.setText("true");
+                    }
+                }
+
                 if (rec.meilleurMembre() != null) {
                     champMembre.setValue(indexMembres.get(rec.meilleurMembre().getId()));
                 }
@@ -400,9 +604,9 @@ public class TachesController {
 
     @FXML
     public void marquerSelectionTerminee() {
-        Tache sel = tableTaches.getSelectionModel().getSelectedItem();
+        Tache sel = obtenirSelectionCourante();
         if (sel == null) {
-            new Alert(Alert.AlertType.WARNING, "Sélectionnez d'abord une tâche dans le tableau.").showAndWait();
+            new Alert(Alert.AlertType.WARNING, "Sélectionnez d'abord une tâche (dans la liste ou le Kanban).").showAndWait();
             return;
         }
         ctx.getTacheService().changerStatut(sel.getId(), StatutTache.TERMINEE);
@@ -412,7 +616,7 @@ public class TachesController {
 
     @FXML
     public void supprimerSelection() {
-        Tache sel = tableTaches.getSelectionModel().getSelectedItem();
+        Tache sel = obtenirSelectionCourante();
         if (sel == null) {
             new Alert(Alert.AlertType.WARNING, "Sélectionnez d'abord une tâche à supprimer.").showAndWait();
             return;
@@ -425,6 +629,11 @@ public class TachesController {
             rechargerDepuisBase();
             MainLayoutController.notifierAction("Tâche #" + sel.getId() + " supprimée de MySQL.");
         }
+    }
+
+    private Tache obtenirSelectionCourante() {
+        Tache depuisTable = tableTaches.getSelectionModel().getSelectedItem();
+        return depuisTable != null ? depuisTable : tacheSelectionnee;
     }
 
     private void chargerCommentaires(Integer tacheId) {
@@ -464,14 +673,14 @@ public class TachesController {
         }
     }
 
-    private SeveriteBug parserSeveriteSouple(String txt) {
+    private SeveriteIncident parserSeveriteSouple(String txt) {
         if (txt == null || txt.isBlank()) {
-            return SeveriteBug.MAJEURE;
+            return SeveriteIncident.MAJEURE;
         }
         try {
-            return SeveriteBug.valueOf(txt.trim().toUpperCase());
+            return SeveriteIncident.valueOf(txt.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            return SeveriteBug.MAJEURE;
+            return SeveriteIncident.MAJEURE;
         }
     }
 }

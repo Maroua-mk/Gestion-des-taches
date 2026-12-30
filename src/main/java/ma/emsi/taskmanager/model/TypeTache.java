@@ -1,12 +1,12 @@
 package ma.emsi.taskmanager.model;
 
 /**
- * Types discriminants de la hiérarchie polymorphe des tâches.
+ * Types discriminants universels de la hiérarchie polymorphe des tâches (style Jira / Trello).
  */
 public enum TypeTache {
-    DEV("Développement"),
-    BUG("Correction Bug"),
-    DOC("Documentation");
+    STANDARD("Tâche Standard"),
+    INCIDENT("Incident / Blocage"),
+    LIVRABLE("Livrable / Jalon");
 
     private final String libelle;
 

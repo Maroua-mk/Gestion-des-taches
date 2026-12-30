@@ -12,33 +12,41 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="14.0" styleClass="page-container" xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.emsi.taskmanager.ui.controller.TachesController">
 
-    <!-- En-tête -->
+    <!-- En-tête + Sélecteur Vue Liste / Vue Kanban -->
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="2.0">
-            <Label styleClass="page-title" text="Gestion des Tâches (Polymorphisme, Streams &amp; JDBC)"/>
+            <Label styleClass="page-title" text="Gestion des Tâches — Liste &amp; Tableau Kanban"/>
             <Label styleClass="page-subtitle"
-                   text="Créez, filtrez, modifiez et commentez des tâches Développement, Bug et Documentation stockées dans MySQL."/>
+                   text="Pilotez vos tâches Standard, Incidents et Livrables tous domaines (IT, Marketing, Études, Événementiel, RH...) reliées à MySQL."/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
+        <HBox spacing="6.0">
+            <ToggleButton fx:id="btnVueListe" onAction="#basculerVueListe" selected="true"
+                          styleClass="view-toggle" text="📋 Vue Liste"/>
+            <ToggleButton fx:id="btnVueKanban" onAction="#basculerVueKanban"
+                          styleClass="view-toggle" text="🗂️ Tableau Kanban"/>
+        </HBox>
         <Button onAction="#nouveauFormulaire" styleClass="btn-secondary" text="+ Nouvelle tâche"/>
     </HBox>
 
     <!-- Barre de filtrage multicritères Stream -->
     <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="card">
-        <TextField fx:id="txtRecherche" prefWidth="210.0" promptText="🔍 Mot-clé, tag, langage..."/>
+        <TextField fx:id="txtRecherche" prefWidth="210.0" promptText="🔍 Mot-clé, domaine, tag..."/>
         <ComboBox fx:id="cmbFiltreProjet" prefWidth="165.0" promptText="Tous les projets"/>
-        <ComboBox fx:id="cmbFiltreType" prefWidth="145.0" promptText="Tous les types"/>
+        <ComboBox fx:id="cmbFiltreType" prefWidth="148.0" promptText="Tous les types"/>
         <ComboBox fx:id="cmbFiltreStatut" prefWidth="135.0" promptText="Tous statuts"/>
         <ComboBox fx:id="cmbFiltrePriorite" prefWidth="135.0" promptText="Toutes priorités"/>
         <CheckBox fx:id="chkEnRetard" onAction="#appliquerFiltres" text="En retard"/>
@@ -46,10 +54,9 @@
         <Button onAction="#reinitialiserFiltres" styleClass="btn-secondary" text="Réinitialiser"/>
     </HBox>
 
-    <!-- Zone principale : Tableau à gauche, Formulaire + Commentaires à droite -->
+    <!-- Zone principale : Liste OU Kanban à gauche, Formulaire polymorphe + Commentaires à droite -->
     <HBox spacing="14.0" VBox.vgrow="ALWAYS">
 
-        <!-- Tableau des tâches -->
         <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                 <Label fx:id="lblResultatsFiltre" styleClass="card-title" text="Tâches (0)"/>
@@ -58,24 +65,56 @@
                 <Button onAction="#supprimerSelection" styleClass="btn-danger" text="🗑 Supprimer"/>
             </HBox>
 
-            <TableView fx:id="tableTaches" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colId" prefWidth="48.0" text="ID"/>
-                    <TableColumn fx:id="colType" prefWidth="72.0" text="Type"/>
-                    <TableColumn fx:id="colTitre" prefWidth="215.0" text="Titre"/>
-                    <TableColumn fx:id="colProjet" prefWidth="105.0" text="Projet"/>
-                    <TableColumn fx:id="colMembre" prefWidth="125.0" text="Responsable"/>
-                    <TableColumn fx:id="colPriorite" prefWidth="85.0" text="Priorité"/>
-                    <TableColumn fx:id="colStatut" prefWidth="92.0" text="Statut"/>
-                    <TableColumn fx:id="colEcheance" prefWidth="95.0" text="Échéance"/>
-                    <TableColumn fx:id="colCharge" prefWidth="78.0" text="Eff. (h)"/>
-                    <TableColumn fx:id="colUrgence" prefWidth="68.0" text="Score"/>
-                </columns>
-            </TableView>
+            <StackPane VBox.vgrow="ALWAYS">
+
+                <!-- VUE A : Liste TableView -->
+                <TableView fx:id="tableTaches" visible="true">
+                    <columns>
+                        <TableColumn fx:id="colId" prefWidth="44.0" text="ID"/>
+                        <TableColumn fx:id="colType" prefWidth="84.0" text="Type"/>
+                        <TableColumn fx:id="colTitre" prefWidth="215.0" text="Titre"/>
+                        <TableColumn fx:id="colProjet" prefWidth="95.0" text="Projet"/>
+                        <TableColumn fx:id="colMembre" prefWidth="122.0" text="Responsable"/>
+                        <TableColumn fx:id="colPriorite" prefWidth="80.0" text="Priorité"/>
+                        <TableColumn fx:id="colStatut" prefWidth="88.0" text="Statut"/>
+                        <TableColumn fx:id="colEcheance" prefWidth="92.0" text="Échéance"/>
+                        <TableColumn fx:id="colCharge" prefWidth="72.0" text="Eff. (h)"/>
+                        <TableColumn fx:id="colUrgence" prefWidth="60.0" text="Score"/>
+                    </columns>
+                </TableView>
+
+                <!-- VUE B : Tableau Kanban 3 colonnes (À faire | En cours | Terminée) -->
+                <HBox fx:id="paneKanban" managed="false" spacing="12.0" visible="false">
+
+                    <!-- Colonne 1 : À faire -->
+                    <VBox spacing="8.0" styleClass="kanban-column" HBox.hgrow="ALWAYS" prefWidth="240.0">
+                        <Label fx:id="lblColAFaire" styleClass="kanban-col-header" text="📌 À faire (0)"/>
+                        <ScrollPane fitToWidth="true" styleClass="kanban-scroll" VBox.vgrow="ALWAYS">
+                            <VBox fx:id="colonneKanbanAFaire" spacing="10.0"/>
+                        </ScrollPane>
+                    </VBox>
+
+                    <!-- Colonne 2 : En cours -->
+                    <VBox spacing="8.0" styleClass="kanban-column" HBox.hgrow="ALWAYS" prefWidth="240.0">
+                        <Label fx:id="lblColEnCours" styleClass="kanban-col-header" text="⚙ En cours (0)"/>
+                        <ScrollPane fitToWidth="true" styleClass="kanban-scroll" VBox.vgrow="ALWAYS">
+                            <VBox fx:id="colonneKanbanEnCours" spacing="10.0"/>
+                        </ScrollPane>
+                    </VBox>
+
+                    <!-- Colonne 3 : Terminée -->
+                    <VBox spacing="8.0" styleClass="kanban-column" HBox.hgrow="ALWAYS" prefWidth="240.0">
+                        <Label fx:id="lblColTerminee" styleClass="kanban-col-header" text="✅ Terminée (0)"/>
+                        <ScrollPane fitToWidth="true" styleClass="kanban-scroll" VBox.vgrow="ALWAYS">
+                            <VBox fx:id="colonneKanbanTerminee" spacing="10.0"/>
+                        </ScrollPane>
+                    </VBox>
+                </HBox>
+            </StackPane>
         </VBox>
 
         <!-- Panneau latéral droit : Édition polymorphe + Commentaires -->
-        <ScrollPane fitToWidth="true" prefWidth="410.0" styleClass="card">
+        <ScrollPane fitToWidth="true" prefWidth="405.0" styleClass="card">
             <VBox spacing="10.0">
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <Label fx:id="lblTitreFormulaire" styleClass="card-title" text="Nouvelle Tâche"/>
@@ -91,7 +130,7 @@
                     </columnConstraints>
 
                     <Label text="Titre *" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                    <TextField fx:id="champTitre" promptText="Titre clair de la tâche"
+                    <TextField fx:id="champTitre" promptText="Ex: Réserver la salle / Campagne promo"
                                GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
                     <Label text="Projet *" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
@@ -102,7 +141,7 @@
                     <ComboBox fx:id="champMembre" maxWidth="Infinity"
                               GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-                    <Label text="Catégorie *" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <Label text="Type *" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
                     <ComboBox fx:id="champType" maxWidth="Infinity" onAction="#actualiserChampsSpecifiques"
                               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
@@ -123,25 +162,25 @@
                     </HBox>
 
                     <Label text="Tags (Set)" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
-                    <TextField fx:id="champTags" promptText="java,jdbc,urgent"
+                    <TextField fx:id="champTags" promptText="marketing,budget,urgent"
                                GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
-                    <Label fx:id="lblSpec1" text="Langage" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
-                    <TextField fx:id="champSpec1" promptText="Java 21"
+                    <Label fx:id="lblSpec1" text="Domaine" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+                    <TextField fx:id="champSpec1" promptText="IT, Marketing, Études, Événementiel..."
                                GridPane.columnIndex="1" GridPane.rowIndex="8"/>
 
-                    <Label fx:id="lblSpec2" text="Branche Git" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
-                    <TextField fx:id="champSpec2" promptText="feature/module"
+                    <Label fx:id="lblSpec2" text="Contexte / Lieu" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+                    <TextField fx:id="champSpec2" promptText="Hybride, Campus, En ligne..."
                                GridPane.columnIndex="1" GridPane.rowIndex="9"/>
 
-                    <Label fx:id="lblSpec3" text="Complexité (pts)" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
+                    <Label fx:id="lblSpec3" text="Effort (1..13)" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
                     <TextField fx:id="champSpec3" promptText="5"
                                GridPane.columnIndex="1" GridPane.rowIndex="10"/>
                 </GridPane>
 
                 <Label text="Description :"/>
                 <TextArea fx:id="champDescription" prefRowCount="3" wrapText="true"
-                          promptText="Détails fonctionnels ou étapes de reproduction..."/>
+                          promptText="Détails, objectifs ou contexte de la tâche..."/>
 
                 <Label fx:id="lblConseilIA" styleClass="page-subtitle" wrapText="true" text=""/>
 
@@ -154,7 +193,7 @@
                 <Separator/>
 
                 <Label styleClass="card-title" text="Commentaires de suivi"/>
-                <ListView fx:id="listeCommentaires" prefHeight="125.0"/>
+                <ListView fx:id="listeCommentaires" prefHeight="120.0"/>
                 <HBox spacing="6.0">
                     <TextField fx:id="champNouveauCommentaire" promptText="Ajouter une note..." HBox.hgrow="ALWAYS"/>
                     <Button onAction="#ajouterCommentaire" styleClass="btn-secondary" text="Publier"/>

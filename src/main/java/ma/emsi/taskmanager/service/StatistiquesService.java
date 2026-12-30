@@ -4,10 +4,11 @@ import ma.emsi.taskmanager.generic.PaireStatistique;
 import ma.emsi.taskmanager.model.Membre;
 import ma.emsi.taskmanager.model.Priorite;
 import ma.emsi.taskmanager.model.Projet;
-import ma.emsi.taskmanager.model.SeveriteBug;
+import ma.emsi.taskmanager.model.SeveriteIncident;
 import ma.emsi.taskmanager.model.StatutTache;
 import ma.emsi.taskmanager.model.Tache;
-import ma.emsi.taskmanager.model.TacheBug;
+import ma.emsi.taskmanager.model.TacheIncident;
+import ma.emsi.taskmanager.model.TacheStandard;
 import ma.emsi.taskmanager.model.TypeTache;
 
 import java.util.Comparator;
@@ -156,6 +157,17 @@ public class StatistiquesService {
                 ));
     }
 
+    public Map<String, Long> compterTachesStandardParDomaine(List<Tache> taches) {
+        return taches.stream()
+                .filter(TacheStandard.class::isInstance)
+                .map(TacheStandard.class::cast)
+                .collect(Collectors.groupingBy(
+                        TacheStandard::getDomaine,
+                        LinkedHashMap::new,
+                        Collectors.counting()
+                ));
+    }
+
     public Map<String, Double> chargeEffectiveParProjet(List<Tache> taches, List<Projet> projets) {
         Map<Integer, String> nomsProjets = projets.stream()
                 .collect(Collectors.toMap(
@@ -228,12 +240,13 @@ public class StatistiquesService {
     /**
      * Filtrage polymorphe par type (instanceof / références de méthodes, Chapitre 1 Question B6).
      */
-    public long compterBugsCritiquesOuBloquantsActifs(List<Tache> taches) {
+    public long compterIncidentsCritiquesOuBloquantsActifs(List<Tache> taches) {
         return taches.stream()
-                .filter(TacheBug.class::isInstance)
-                .map(TacheBug.class::cast)
-                .filter(b -> b.getStatut() != StatutTache.TERMINEE)
-                .filter(b -> b.getSeverite() == SeveriteBug.CRITIQUE || b.getSeverite() == SeveriteBug.BLOQUANTE)
+                .filter(TacheIncident.class::isInstance)
+                .map(TacheIncident.class::cast)
+                .filter(inc -> inc.getStatut() != StatutTache.TERMINEE)
+                .filter(inc -> inc.getSeverite() == SeveriteIncident.CRITIQUE
+                        || inc.getSeverite() == SeveriteIncident.BLOQUANTE)
                 .count();
     }
 

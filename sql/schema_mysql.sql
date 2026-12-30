@@ -1,5 +1,5 @@
 -- ============================================================================
--- SmartTask Manager — Projet Java Avancé (EMSI)
+-- SmartTask Manager — Gestionnaire Universel de Projets & Tâches (Style Jira/Trello)
 -- Script SQL de création et d'initialisation de la base MySQL (XAMPP)
 -- ============================================================================
 
@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS taches;
 DROP TABLE IF EXISTS membres;
 DROP TABLE IF EXISTS projets;
 
--- 1. Table des projets
+-- 1. Table des projets (tous domaines : Événementiel, Marketing, IT, Études, RH...)
 CREATE TABLE projets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
@@ -29,7 +29,7 @@ CREATE TABLE projets (
     jalons_texte TEXT
 ) DEFAULT CHARSET = utf8mb4;
 
--- 2. Table des membres de l'équipe
+-- 2. Table des membres de l'équipe multidisciplinaire
 CREATE TABLE membres (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(120) NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE membres (
     competences VARCHAR(500) NOT NULL DEFAULT ''
 ) DEFAULT CHARSET = utf8mb4;
 
--- 3. Table des tâches (héritage Single-Table : DEV, BUG, DOC)
+-- 3. Table des tâches (héritage Single-Table universel : STANDARD, INCIDENT, LIVRABLE)
 CREATE TABLE taches (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(180) NOT NULL,
@@ -55,26 +55,26 @@ CREATE TABLE taches (
     projet_id INT NOT NULL,
     membre_id INT NULL,
 
-    -- Attributs spécifiques TacheDeveloppement (DEV)
-    langage VARCHAR(60) NULL,
-    branche_git VARCHAR(120) NULL,
-    points_complexite INT NOT NULL DEFAULT 3,
+    -- Attributs spécifiques TacheStandard (STANDARD)
+    domaine VARCHAR(80) NULL,
+    contexte_lieu VARCHAR(120) NULL,
+    points_effort INT NOT NULL DEFAULT 3,
 
-    -- Attributs spécifiques TacheBug (BUG)
+    -- Attributs spécifiques TacheIncident (INCIDENT)
     severite VARCHAR(25) NULL,
-    environnement VARCHAR(80) NULL,
-    reproductible BOOLEAN NOT NULL DEFAULT TRUE,
+    cause_probable VARCHAR(180) NULL,
+    impact_bloquant BOOLEAN NOT NULL DEFAULT FALSE,
 
-    -- Attributs spécifiques TacheDocumentation (DOC)
-    type_doc VARCHAR(60) NULL,
-    nb_pages_estime INT NOT NULL DEFAULT 5,
-    public_cible VARCHAR(80) NULL,
+    -- Attributs spécifiques TacheLivrable (LIVRABLE)
+    type_livrable VARCHAR(80) NULL,
+    lien_ressource VARCHAR(255) NULL,
+    validation_requise BOOLEAN NOT NULL DEFAULT TRUE,
 
     CONSTRAINT fk_tache_projet FOREIGN KEY (projet_id) REFERENCES projets(id) ON DELETE CASCADE,
     CONSTRAINT fk_tache_membre FOREIGN KEY (membre_id) REFERENCES membres(id) ON DELETE SET NULL
 ) DEFAULT CHARSET = utf8mb4;
 
--- 4. Table des commentaires (suivi humain & diagnostics IA)
+-- 4. Table des commentaires (suivi d'équipe & analyses IA)
 CREATE TABLE commentaires (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tache_id INT NOT NULL,
@@ -86,87 +86,87 @@ CREATE TABLE commentaires (
 ) DEFAULT CHARSET = utf8mb4;
 
 -- ============================================================================
--- Données initiales de démonstration
+-- Données initiales de démonstration multi-domaines
 -- ============================================================================
 
 INSERT INTO projets (code, nom, description, date_debut, date_echeance, budget_heures, statut, jalons_texte) VALUES
-('PRJ-ERP', 'Plateforme SmartERP Cloud', 'Refonte modulaire de la gestion commerciale, facturation et tableau de bord analytique.', '2026-10-15', '2027-01-20', 160.0, 'ACTIF',
- 'Jalon 1 - Architecture UML|2026-11-01|true;Jalon 2 - Noyau JDBC & Streams|2026-12-01|true;Jalon 3 - Concurrence & IA|2026-12-28|false;Jalon 4 - Livraison JavaFX|2027-01-15|false'),
-('PRJ-MOB', 'Application Mobile EcoTrack', 'Suivi d''empreinte carbone et recommandations énergétiques intelligentes.', '2026-11-10', '2027-02-15', 110.0, 'ACTIF',
- 'Jalon 1 - Maquettes UI|2026-11-25|true;Jalon 2 - API REST & Auth|2027-01-10|false'),
-('PRJ-SEC', 'Audit Sécurité & Sauvegarde', 'Renforcement de la sécurité SQL, chiffrement des exports et supervision multi-threads.', '2026-10-01', '2026-12-20', 75.0, 'ACTIF',
- 'Jalon 1 - Audit PreparedStatement|2026-11-15|true;Jalon 2 - Rapport Final|2026-12-20|false');
+('PRJ-CONF', 'Forum Innovation & Carrières 2027', 'Organisation complète de la conférence annuelle étudiante : logistique amphithéâtre, intervenants, sponsors et accueil.', '2026-11-01', '2027-02-10', 140.0, 'ACTIF',
+ 'Jalon 1 - Validation Salle & Budget|2026-11-25|true;Jalon 2 - Confirmation Intervenants|2027-01-12|false;Jalon 3 - Jour J Forum|2027-02-10|false'),
+('PRJ-MKT', 'Campagne Lancement EcoStyle Maroc', 'Stratégie de lancement omnicanale : shooting visuel, réseaux sociaux, relations presse et partenariat influenceurs.', '2026-11-15', '2027-01-30', 95.0, 'ACTIF',
+ 'Jalon 1 - Identité Visuelle|2026-12-05|true;Jalon 2 - Lancement Campagne|2027-01-15|false'),
+('PRJ-APP', 'Portail Client & Onboarding Interne', 'Modernisation du portail web client, migration base de données MySQL et refonte du parcours d''accueil RH.', '2026-10-15', '2027-01-25', 130.0, 'ACTIF',
+ 'Jalon 1 - Architecture & Maquettes|2026-11-15|true;Jalon 2 - Déploiement & Formation RH|2027-01-20|false');
 
 INSERT INTO membres (nom, email, role, capacite_hebdo, competences) VALUES
-('Amina El Fassi', 'amina.elfassi@emsi.ma', 'Tech Lead Java', 35.0, 'Java,Architecture,Streams,Concurrence,MySQL'),
-('Youssef Bennani', 'youssef.bennani@emsi.ma', 'Développeur Backend', 35.0, 'Java,JDBC,MySQL,API,Sécurité'),
-('Salma Chraibi', 'salma.chraibi@emsi.ma', 'Ingénieure JavaFX & UX', 32.0, 'JavaFX,FXML,CSS,Design,Java'),
-('Badr Tazi', 'badr.tazi@emsi.ma', 'Ingénieur QA & DevOps', 35.0, 'Tests,Debugging,Git,Performance,Linux'),
-('Omar Idrissi', 'omar.idrissi@emsi.ma', 'Rédacteur & Analyste IA', 30.0, 'Documentation,UML,IA,Prompting,Analyse');
+('Amina El Fassi', 'amina.elfassi@emsi.ma', 'Cheffe de Projet & Coordination', 35.0, 'Gestion,Planning,Budget,Coordination,Présentation'),
+('Youssef Bennani', 'youssef.bennani@emsi.ma', 'Ingénieur IT & Systèmes', 35.0, 'IT,MySQL,Réseau,Sécurité,Support,Automatisation'),
+('Salma Chraibi', 'salma.chraibi@emsi.ma', 'Responsable Marketing & Design', 32.0, 'Marketing,Design,Réseaux Sociaux,Communication,Visuels'),
+('Badr Tazi', 'badr.tazi@emsi.ma', 'Coordinateur Logistique & Qualité', 35.0, 'Événementiel,Logistique,Fournisseurs,Audit,Qualité'),
+('Omar Idrissi', 'omar.idrissi@emsi.ma', 'Analyste RH, Études & IA', 30.0, 'RH,Formation,Admin,Études,Rédaction,IA');
 
 INSERT INTO taches (
     titre, description, type_tache, statut, priorite, date_creation, date_echeance,
     duree_estimee_heures, heures_passees, tags, projet_id, membre_id,
-    langage, branche_git, points_complexite,
-    severite, environnement, reproductible,
-    type_doc, nb_pages_estime, public_cible
+    domaine, contexte_lieu, points_effort,
+    severite, cause_probable, impact_bloquant,
+    type_livrable, lien_ressource, validation_requise
 ) VALUES
--- Tâches Développement (DEV)
-('Implémenter la couche DAO générique MySQL', 'Créer les DAO avec PreparedStatement, try-with-resources et gestion des clés auto-générées.', 'DEV', 'TERMINEE', 'HAUTE', '2026-11-05', '2026-11-25',
- 12.0, 11.5, 'jdbc,mysql,dao,backend', 1, 2,
- 'Java 21', 'feature/jdbc-dao-layer', 8,
- NULL, NULL, TRUE, NULL, 0, NULL),
+-- Tâches Standard multi-domaines (STANDARD)
+('Réserver l''amphithéâtre et négocier le traiteur', 'Confirmer la capacité de 400 places, le matériel audiovisuel et les pauses café du Forum.', 'STANDARD', 'TERMINEE', 'HAUTE', '2026-11-05', '2026-11-24',
+ 8.0, 7.5, 'evenementiel,logistique,budget', 1, 4,
+ 'Événementiel', 'Campus Principal', 5,
+ NULL, NULL, FALSE, NULL, NULL, TRUE),
 
-('Moteur analytique 100% API Stream', 'Développer toutes les recherches multicritères et statistiques sans aucune boucle for/while.', 'DEV', 'EN_COURS', 'CRITIQUE', '2026-12-01', '2027-01-05',
- 10.0, 6.0, 'streams,lambdas,statistiques', 1, 1,
- 'Java 21', 'feature/stream-analytics', 8,
- NULL, NULL, TRUE, NULL, 0, NULL),
+('Concevoir le calendrier éditorial Instagram & LinkedIn', 'Planifier 20 publications, reels et visuels produits pour les 4 semaines de lancement.', 'STANDARD', 'EN_COURS', 'HAUTE', '2026-12-08', '2027-01-08',
+ 10.0, 5.5, 'marketing,design,reseaux', 2, 3,
+ 'Marketing', 'Studio Créatif / Distanciel', 5,
+ NULL, NULL, FALSE, NULL, NULL, TRUE),
 
-('Tableau de bord JavaFX multi-écrans', 'Concevoir les vues FXML responsives avec TableView observable et thème CSS moderne.', 'DEV', 'A_FAIRE', 'HAUTE', '2026-12-10', '2027-01-12',
- 14.0, 2.0, 'javafx,fxml,ui,css', 1, 3,
- 'JavaFX / FXML', 'feature/javafx-dashboard', 5,
- NULL, NULL, TRUE, NULL, 0, NULL),
+('Configurer l''espace client et la sauvegarde MySQL', 'Mettre en place l''accès sécurisé au portail client et les sauvegardes quotidiennes automatisées.', 'STANDARD', 'EN_COURS', 'CRITIQUE', '2026-12-01', '2027-01-06',
+ 12.0, 7.0, 'it,mysql,securite,portail', 3, 2,
+ 'IT', 'Infrastructure Cloud / XAMPP', 8,
+ NULL, NULL, FALSE, NULL, NULL, TRUE),
 
-('Connecteur Assistant IA Gemini & Fallback', 'Intégrer HttpClient JDK vers Gemini API avec découpage automatique de projet en tâches.', 'DEV', 'EN_COURS', 'HAUTE', '2026-12-15', '2027-01-08',
- 9.0, 4.5, 'ia,gemini,httpclient,nlp', 2, 5,
- 'Java 21', 'feature/ai-assistant', 8,
- NULL, NULL, TRUE, NULL, 0, NULL),
+('Préparer les ateliers CV et entretiens étudiants', 'Recruter 6 recruteurs partenaires et répartir les créneaux individuels pour les étudiants.', 'STANDARD', 'A_FAIRE', 'MOYENNE', '2026-12-16', '2027-01-18',
+ 7.0, 1.0, 'etudes,rh,evenementiel', 1, 5,
+ 'Études & RH', 'Salles B10-B14', 5,
+ NULL, NULL, FALSE, NULL, NULL, TRUE),
 
-('Simulateur concurrent ExecutorService', 'Simuler le traitement parallèle d''un backlog partagé par un pool de threads synchronisé.', 'DEV', 'A_FAIRE', 'MOYENNE', '2026-12-18', '2027-01-10',
- 8.0, 0.0, 'threads,concurrence,executor', 1, 1,
- 'Java 21', 'feature/thread-simulator', 5,
- NULL, NULL, TRUE, NULL, 0, NULL),
+('Organiser le shooting photo de la nouvelle collection', 'Coordonner le photographe, les modèles et la sélection des 30 clichés haute définition.', 'STANDARD', 'A_FAIRE', 'HAUTE', '2026-12-18', '2027-01-11',
+ 9.0, 0.0, 'marketing,design,photo', 2, 3,
+ 'Design', 'Studio Casablanca', 5,
+ NULL, NULL, FALSE, NULL, NULL, TRUE),
 
--- Tâches Bug (BUG)
-('Fuite de connexions SQL sous forte charge', 'Certaines connexions restaient ouvertes lors d''exceptions SQL avant passage à try-with-resources.', 'BUG', 'EN_COURS', 'CRITIQUE', '2026-12-05', '2026-12-22',
- 6.0, 4.0, 'bug,mysql,urgence,memoire', 3, 4,
+-- Tâches Incident / Blocage (INCIDENT)
+('Retard de livraison du prestataire sonorisation', 'Le fournisseur principal annonce un délai de 10 jours sur les micros HF ; prévoir un plan B.', 'INCIDENT', 'EN_COURS', 'CRITIQUE', '2026-12-10', '2026-12-23',
+ 5.0, 2.5, 'incident,logistique,urgence,fournisseur', 1, 4,
  NULL, NULL, 3,
- 'BLOQUANTE', 'Production XAMPP', TRUE, NULL, 0, NULL),
+ 'BLOQUANTE', 'Rupture de stock chez le prestataire audiovisuel', TRUE, NULL, NULL, TRUE),
 
-('Décalage d''encodage UTF-8 à l''export CSV', 'Les caractères accentués français s''affichaient mal sous Windows sans StandardCharsets.UTF_8.', 'BUG', 'TERMINEE', 'MOYENNE', '2026-11-20', '2026-12-02',
- 3.5, 3.0, 'csv,utf8,io', 1, 2,
+('Lenteur critique lors de l''export des factures clients', 'Le portail met plus de 15 secondes à exporter les rapports mensuels en période de pic.', 'INCIDENT', 'A_FAIRE', 'HAUTE', '2026-12-18', '2026-12-27',
+ 6.0, 0.0, 'incident,it,performance,mysql', 3, 2,
  NULL, NULL, 3,
- 'MAJEURE', 'Windows 11', TRUE, NULL, 0, NULL),
+ 'MAJEURE', 'Requête SQL non indexée et traitement synchrone', TRUE, NULL, NULL, TRUE),
 
-('Gel temporaire UI lors d''analyse longue', 'Déporter l''appel réseau IA hors du JavaFX Application Thread pour garder l''écran fluide.', 'BUG', 'A_FAIRE', 'HAUTE', '2026-12-19', '2026-12-26',
- 5.0, 0.0, 'javafx,threads,ux', 2, 3,
+('Erreur d''impression sur le premier lot de flyers', 'Décalage de couleur sur le logo EcoStyle avant distribution en boutique.', 'INCIDENT', 'TERMINEE', 'MOYENNE', '2026-11-28', '2026-12-06',
+ 3.0, 3.0, 'incident,marketing,qualite', 2, 3,
  NULL, NULL, 3,
- 'MAJEURE', 'Desktop JavaFX', TRUE, NULL, 0, NULL),
+ 'MINEURE', 'Profil colorimétrique RVB au lieu de CMJN', FALSE, NULL, NULL, TRUE),
 
--- Tâches Documentation (DOC)
-('Dossier d''architecture & Diagramme UML', 'Rédiger le dossier de conception complet avec hiérarchie de classes, DAO et séquences.', 'DOC', 'TERMINEE', 'HAUTE', '2026-10-28', '2026-11-15',
- 6.0, 6.0, 'uml,conception,architecture', 1, 5,
+-- Tâches Livrable / Jalon (LIVRABLE)
+('Dossier de sponsoring et présentation comité direction', 'Rédiger la plaquette partenaires PDF et présenter le budget prévisionnel à la direction.', 'LIVRABLE', 'TERMINEE', 'HAUTE', '2026-11-02', '2026-11-20',
+ 6.5, 6.5, 'livrable,presentation,budget,admin', 1, 1,
  NULL, NULL, 3,
- NULL, NULL, TRUE,
- 'UML & Architecture', 12, 'Enseignant & Équipe'),
+ NULL, NULL, FALSE,
+ 'Présentation & Budget PDF', 'https://drive.emsi.ma/forum-2027/dossier-sponsors.pdf', TRUE),
 
-('Guide d''installation XAMPP, Maven & IA', 'Documenter le lancement Console et JavaFX, le script SQL et la matrice des exigences.', 'DOC', 'A_FAIRE', 'MOYENNE', '2026-12-20', '2027-01-14',
- 4.5, 1.0, 'readme,guide,installation', 1, 5,
+('Guide d''accueil RH & Réunion de passation équipe', 'Finaliser le livret d''intégration des nouveaux collaborateurs et animer la session de lancement.', 'LIVRABLE', 'A_FAIRE', 'MOYENNE', '2026-12-20', '2027-01-19',
+ 5.0, 1.0, 'livrable,rh,formation,reunion', 3, 5,
  NULL, NULL, 3,
- NULL, NULL, TRUE,
- 'Guide Utilisateur', 8, 'Évaluateur & Développeurs');
+ NULL, NULL, FALSE,
+ 'Livret PDF & Réunion', 'docs/onboarding_rh_2027.pdf', TRUE);
 
 INSERT INTO commentaires (tache_id, auteur_nom, contenu, date_creation, genere_par_ia) VALUES
-(2, 'Amina El Fassi', 'Vérification effectuée : aucune boucle for ou while dans StatistiquesService, tout utilise groupingBy et mapToDouble.', '2026-12-22 10:15:00', FALSE),
-(6, 'Assistant IA SmartTask', 'ALERTE RETARD : Ce bug BLOQUANT a dépassé son échéance du 2026-12-22. Recommandation : prioriser immédiatement avec Youssef Bennani en renfort.', '2026-12-27 14:30:00', TRUE),
-(4, 'Omar Idrissi', 'Le moteur bascule automatiquement sur l''analyse heuristique locale si aucune clé API Gemini n''est configurée.', '2026-12-26 16:45:00', FALSE);
+(6, 'Assistant IA SmartTask', 'ALERTE ÉCHÉANCE : Cet incident BLOQUANT impacte directement le Forum 2027. Recommandation : activer immédiatement le devis de secours avec Amina El Fassi.', '2026-12-28 11:30:00', TRUE),
+(2, 'Salma Chraibi', 'Les 10 premiers visuels EcoStyle sont validés, reste à programmer les posts LinkedIn.', '2026-12-27 16:10:00', FALSE),
+(3, 'Youssef Bennani', 'Sauvegarde automatique MySQL testée avec succès sur l''environnement XAMPP.', '2026-12-26 14:45:00', FALSE);

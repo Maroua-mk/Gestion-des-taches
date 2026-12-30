@@ -6,13 +6,13 @@ import ma.emsi.taskmanager.model.Commentaire;
 import ma.emsi.taskmanager.model.Membre;
 import ma.emsi.taskmanager.model.Priorite;
 import ma.emsi.taskmanager.model.Projet;
-import ma.emsi.taskmanager.model.SeveriteBug;
+import ma.emsi.taskmanager.model.SeveriteIncident;
 import ma.emsi.taskmanager.model.StatutProjet;
 import ma.emsi.taskmanager.model.StatutTache;
 import ma.emsi.taskmanager.model.Tache;
-import ma.emsi.taskmanager.model.TacheBug;
-import ma.emsi.taskmanager.model.TacheDeveloppement;
-import ma.emsi.taskmanager.model.TacheDocumentation;
+import ma.emsi.taskmanager.model.TacheIncident;
+import ma.emsi.taskmanager.model.TacheLivrable;
+import ma.emsi.taskmanager.model.TacheStandard;
 import ma.emsi.taskmanager.model.TypeTache;
 import ma.emsi.taskmanager.service.AssistantIAService;
 import ma.emsi.taskmanager.service.ServiceContext;
@@ -32,7 +32,8 @@ import java.util.Set;
 
 /**
  * Phase 1 — Application Console interactive complète (Jalons 2 & 3 de l'énoncé).
- * Repose exclusivement sur ServiceContext (aucune logique métier dupliquée, aucun SQL ici).
+ * Gestionnaire universel multi-domaines (Standard, Incident, Livrable) reposant
+ * exclusivement sur ServiceContext (aucune logique métier dupliquée, aucun SQL ici).
  */
 public class ConsoleApp {
 
@@ -47,7 +48,7 @@ public class ConsoleApp {
     public static void main(String[] args) {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
         System.out.println("============================================================================");
-        System.out.println("   SMARTTASK MANAGER — APPLICATION CONSOLE (PROJET JAVA AVANCÉ · MYSQL/IA)  ");
+        System.out.println("   SMARTTASK MANAGER — GESTIONNAIRE UNIVERSEL CONSOLE (JAVA AVANCÉ · IA)   ");
         System.out.println("============================================================================");
         try {
             ServiceContext contexte = ServiceContext.getInstance();
@@ -95,16 +96,16 @@ public class ConsoleApp {
         boolean iaCloud = ctx.getAssistantIAService().cleGeminiEstConfiguree();
         System.out.println("\n----------------------------------------------------------------------------");
         System.out.println(" Base MySQL : " + AppConfig.getDbName() + " (XAMPP) | Moteur IA : "
-                + (iaCloud ? "Gemini Cloud (" + AppConfig.getGeminiModel() + ")" : "Heuristique Local Actif"));
+                + (iaCloud ? "Gemini Cloud (" + AppConfig.getGeminiModel() + ")" : "Heuristique Local Universel"));
         System.out.println("----------------------------------------------------------------------------");
-        System.out.println("  1. Lister toutes les tâches (polymorphisme & score d'urgence)");
-        System.out.println("  2. Ajouter une tâche (Développement / Bug / Documentation + aide IA)");
-        System.out.println("  3. Changer le statut d'une tâche ou ajouter un commentaire");
+        System.out.println("  1. Lister toutes les tâches (Standard / Incident / Livrable & score d'urgence)");
+        System.out.println("  2. Ajouter une tâche (Standard / Incident / Livrable + aide IA multi-domaines)");
+        System.out.println("  3. Changer le statut d'une tâche (déplacement Kanban) ou ajouter un commentaire");
         System.out.println("  4. Supprimer une tâche");
         System.out.println("  5. Gérer les Projets (Builder & Jalons) et les Membres (Set compétences)");
         System.out.println("  6. Recherches multicritères (100 % API Stream)");
         System.out.println("  7. Tableau de bord des statistiques (100 % API Stream)");
-        System.out.println("  8. Assistant Intelligence Artificielle (Découpage & Audit stratégique)");
+        System.out.println("  8. Assistant Intelligence Artificielle (Découpage tous domaines & Audit)");
         System.out.println("  9. Simulation Multi-Threads d'un Sprint (ExecutorService + synchronized)");
         System.out.println(" 10. Entrées/Sorties : Export CSV, Rapport .txt, Sérialisation .ser & Journal");
         System.out.println("  0. Quitter");
@@ -146,8 +147,11 @@ public class ConsoleApp {
         System.out.println("\n[Suggestion IA — " + recIA.getMoteurUtilise() + "]");
         System.out.println(suggestion.explicationDetaillee());
 
-        String typeTxt = lireTexte("Type [DEV / BUG / DOC] (Entrée = " + suggestion.typeSuggere().name() + ") : ");
-        TypeTache type = typeTxt.isBlank() ? suggestion.typeSuggere() : TypeTache.valueOf(typeTxt.trim().toUpperCase());
+        String typeTxt = lireTexte("Type [STANDARD / INCIDENT / LIVRABLE] (Entrée = "
+                + suggestion.typeSuggere().name() + ") : ");
+        TypeTache type = typeTxt.isBlank()
+                ? suggestion.typeSuggere()
+                : TypeTache.valueOf(typeTxt.trim().toUpperCase());
 
         String prioTxt = lireTexte("Priorité [BASSE / MOYENNE / HAUTE / CRITIQUE] (Entrée = "
                 + suggestion.prioriteSuggeree().name() + ") : ");
@@ -172,30 +176,39 @@ public class ConsoleApp {
         LocalDate echeance = aujourdhui.plusDays(Math.max(1, joursEcheance));
 
         Tache nouvelle = switch (type) {
-            case DEV -> {
-                String lang = lireTexte("Langage (Entrée = Java 21) : ");
-                String branche = lireTexte("Branche Git (Entrée = feature/nouvelle-tache) : ");
-                int pts = lireEntier("Points de complexité 1..13 (Entrée = 5) : ", 5);
-                yield new TacheDeveloppement(null, titre, description, StatutTache.A_FAIRE, priorite,
+            case STANDARD -> {
+                String domaine = lireTexte("Domaine [IT, Marketing, Études, Événementiel, RH, Perso...] (Entrée = "
+                        + suggestion.domaineOuDetailSuggere() + ") : ");
+                String contexte = lireTexte("Contexte / Lieu (Entrée = Hybride) : ");
+                int effort = lireEntier("Points d'effort 1..13 (Entrée = 5) : ", 5);
+                yield new TacheStandard(null, titre, description, StatutTache.A_FAIRE, priorite,
                         aujourdhui, echeance, duree, 0.0, tags, projetId, membreId,
-                        lang.isBlank() ? "Java 21" : lang,
-                        branche.isBlank() ? "feature/nouvelle-tache" : branche,
-                        pts);
+                        domaine.isBlank() ? suggestion.domaineOuDetailSuggere() : domaine,
+                        contexte.isBlank() ? "Hybride" : contexte,
+                        effort);
             }
-            case BUG -> {
+            case INCIDENT -> {
                 String sevTxt = lireTexte("Sévérité [MINEURE / MAJEURE / CRITIQUE / BLOQUANTE] (Entrée = MAJEURE) : ");
-                SeveriteBug sev = sevTxt.isBlank() ? SeveriteBug.MAJEURE : SeveriteBug.valueOf(sevTxt.trim().toUpperCase());
-                String env = lireTexte("Environnement (Entrée = Production) : ");
-                yield new TacheBug(null, titre, description, StatutTache.A_FAIRE, priorite,
+                SeveriteIncident sev = sevTxt.isBlank()
+                        ? SeveriteIncident.MAJEURE
+                        : SeveriteIncident.valueOf(sevTxt.trim().toUpperCase());
+                String cause = lireTexte("Cause probable (Entrée = À diagnostiquer) : ");
+                String bloqTxt = lireTexte("Impact bloquant pour le projet ? [o/N] : ");
+                boolean bloquant = bloqTxt.trim().equalsIgnoreCase("o");
+                yield new TacheIncident(null, titre, description, StatutTache.A_FAIRE, priorite,
                         aujourdhui, echeance, duree, 0.0, tags, projetId, membreId,
-                        sev, env.isBlank() ? "Production" : env, true);
+                        sev, cause.isBlank() ? "À diagnostiquer" : cause, bloquant);
             }
-            case DOC -> {
-                String typeDoc = lireTexte("Type de document (Entrée = Technique & UML) : ");
-                int pages = lireEntier("Nombre de pages estimé (Entrée = 6) : ", 6);
-                yield new TacheDocumentation(null, titre, description, StatutTache.A_FAIRE, priorite,
+            case LIVRABLE -> {
+                String typeLiv = lireTexte("Type de livrable (Entrée = " + suggestion.domaineOuDetailSuggere() + ") : ");
+                String lien = lireTexte("Lien ou emplacement de ressource (Entrée = Dossier partagé) : ");
+                String valTxt = lireTexte("Validation officielle requise ? [O/n] : ");
+                boolean validation = !valTxt.trim().equalsIgnoreCase("n");
+                yield new TacheLivrable(null, titre, description, StatutTache.A_FAIRE, priorite,
                         aujourdhui, echeance, duree, 0.0, tags, projetId, membreId,
-                        typeDoc.isBlank() ? "Technique & UML" : typeDoc, pages, "Équipe & Enseignant");
+                        typeLiv.isBlank() ? suggestion.domaineOuDetailSuggere() : typeLiv,
+                        lien.isBlank() ? "Dossier partagé" : lien,
+                        validation);
             }
         };
 
@@ -207,7 +220,7 @@ public class ConsoleApp {
         int id = lireEntier("ID de la tâche : ", -1);
         Tache t = ctx.getTacheService().obtenirTacheOuErreur(id);
         System.out.println("Tâche sélectionnée : " + t);
-        System.out.println("  1. Changer le statut");
+        System.out.println("  1. Changer le statut (A_FAIRE / EN_COURS / EN_REVUE / TERMINEE / BLOQUEE)");
         System.out.println("  2. Consulter et ajouter un commentaire");
         String sousChoix = lireTexte("Action : ");
         if ("1".equals(sousChoix)) {
@@ -247,26 +260,26 @@ public class ConsoleApp {
                 p.getJalons().forEach(j -> System.out.println("      " + j));
             });
             case "2" -> {
-                String code = lireTexte("Code projet (ex: PRJ-DATA) : ");
+                String code = lireTexte("Code projet (ex: PRJ-GALA) : ");
                 String nom = lireTexte("Nom du projet : ");
                 String desc = lireTexte("Description : ");
                 double budget = lireDouble("Budget en heures (Entrée = 80) : ", 80.0);
                 int mois = lireEntier("Durée en mois (Entrée = 2) : ", 2);
-                String titreJalon = lireTexte("Premier jalon (Entrée = Jalon 1 - Conception) : ");
+                String titreJalon = lireTexte("Premier jalon (Entrée = Jalon 1 - Cadrage) : ");
 
                 Projet p = new Projet.Builder(code, nom)
                         .description(desc)
                         .dates(LocalDate.now(), LocalDate.now().plusMonths(Math.max(1, mois)))
                         .budgetHeures(budget)
                         .statut(StatutProjet.ACTIF)
-                        .ajouterJalon(titreJalon.isBlank() ? "Jalon 1 - Conception" : titreJalon,
+                        .ajouterJalon(titreJalon.isBlank() ? "Jalon 1 - Cadrage" : titreJalon,
                                 LocalDate.now().plusDays(14), false)
                         .build();
                 Projet cree = ctx.getProjetService().creerOuModifierProjet(p);
                 System.out.println("✓ Projet créé avec l'ID #" + cree.getId());
             }
             case "3" -> ctx.getProjetService().listerMembres().forEach(m ->
-                    System.out.printf(Locale.ROOT, "  #%d %-20s | %-24s | %.0fh/sem | Compétences: %s%n",
+                    System.out.printf(Locale.ROOT, "  #%d %-20s | %-28s | %.0fh/sem | Compétences: %s%n",
                             m.getId(), m.getNom(), m.getRole(), m.getCapaciteHebdoHeures(), m.getCompetences()));
             case "4" -> {
                 String nom = lireTexte("Nom complet : ");
@@ -284,8 +297,8 @@ public class ConsoleApp {
 
     private void rechercherEnStreams() {
         List<Tache> toutes = ctx.getTacheService().listerToutesLesTaches();
-        String motCle = lireTexte("Mot-clé (Entrée = tous) : ");
-        String typeTxt = lireTexte("Type [DEV / BUG / DOC] (Entrée = tous) : ");
+        String motCle = lireTexte("Mot-clé ou domaine (Entrée = tous) : ");
+        String typeTxt = lireTexte("Type [STANDARD / INCIDENT / LIVRABLE] (Entrée = tous) : ");
         TypeTache type = typeTxt.isBlank() ? null : TypeTache.valueOf(typeTxt.trim().toUpperCase());
         String retardTxt = lireTexte("Uniquement les tâches en retard ? [o/N] : ");
         boolean retard = retardTxt.trim().equalsIgnoreCase("o");
@@ -303,25 +316,26 @@ public class ConsoleApp {
         StatistiquesService stats = ctx.getStatistiquesService();
 
         System.out.println("=== TABLEAU DE BORD ANALYTIQUE (100 % API STREAM) ===");
-        System.out.printf(Locale.ROOT, "• Taux d'achèvement global       : %.1f %%%n",
+        System.out.printf(Locale.ROOT, "• Taux d'achèvement global            : %.1f %%%n",
                 stats.calculerTauxCompletionPourcent(taches));
-        System.out.printf(Locale.ROOT, "• Charge effective totale        : %.2f h (réalisé : %.2f h)%n",
+        System.out.printf(Locale.ROOT, "• Charge effective totale             : %.2f h (réalisé : %.2f h)%n",
                 stats.calculerTotalChargeEffective(taches), stats.calculerTotalHeuresPassees(taches));
-        System.out.printf(Locale.ROOT, "• Tâches en retard               : %d%n",
+        System.out.printf(Locale.ROOT, "• Tâches en retard                    : %d%n",
                 stats.listerTachesEnRetard(taches).size());
-        System.out.printf(Locale.ROOT, "• Bugs critiques/bloquants actifs: %d%n",
-                stats.compterBugsCritiquesOuBloquantsActifs(taches));
-        System.out.println("• Répartition par statut         : " + stats.compterParStatut(taches));
-        System.out.println("• Répartition par priorité       : " + stats.compterParPriorite(taches));
-        System.out.println("• Charge par projet (h)          : " + stats.chargeEffectiveParProjet(taches, projets));
-        System.out.println("• Classement charge par membre   : " + stats.classerMembresParChargeActive(taches, membres));
-        System.out.println("• Tags uniques du système (Set)  : " + stats.extraireTousLesTagsUniques(taches));
-        System.out.println("• Top 3 urgences immédiates      :");
+        System.out.printf(Locale.ROOT, "• Incidents critiques/bloquants actifs: %d%n",
+                stats.compterIncidentsCritiquesOuBloquantsActifs(taches));
+        System.out.println("• Répartition par statut              : " + stats.compterParStatut(taches));
+        System.out.println("• Répartition par priorité            : " + stats.compterParPriorite(taches));
+        System.out.println("• Tâches Standard par domaine         : " + stats.compterTachesStandardParDomaine(taches));
+        System.out.println("• Charge par projet (h)               : " + stats.chargeEffectiveParProjet(taches, projets));
+        System.out.println("• Classement charge par membre        : " + stats.classerMembresParChargeActive(taches, membres));
+        System.out.println("• Tags uniques du système (Set)       : " + stats.extraireTousLesTagsUniques(taches));
+        System.out.println("• Top 3 urgences immédiates           :");
         stats.obtenirTopNTachesUrgentes(taches, 3).forEach(t -> System.out.println("    -> " + t));
     }
 
     private void menuAssistantIA() {
-        System.out.println("=== ASSISTANT D'INTELLIGENCE ARTIFICIELLE ===");
+        System.out.println("=== ASSISTANT D'INTELLIGENCE ARTIFICIELLE (MULTI-DOMAINES) ===");
         System.out.println("  1. Découper automatiquement un objectif en sous-tâches et les enregistrer");
         System.out.println("  2. Obtenir un audit stratégique des risques & poser une question à l'IA");
         System.out.println("  3. Configurer / modifier la clé API Google Gemini (" + AppConfig.getGeminiModel() + ")");
@@ -332,7 +346,7 @@ public class ConsoleApp {
                 projets.forEach(p -> System.out.println("  #" + p.getId() + " " + p));
                 int pid = lireEntier("ID du projet cible : ", projets.isEmpty() ? 1 : projets.get(0).getId());
                 Projet cible = ctx.getProjetService().obtenirProjetOuErreur(pid);
-                String objectif = lireTexte("Décrivez l'objectif à découper : ");
+                String objectif = lireTexte("Décrivez l'objectif à découper (ex: Organiser un gala, Mémoire, Campagne...) : ");
 
                 var resultat = ctx.getAssistantIAService().decomposerObjectifEnTaches(
                         objectif, cible,
@@ -442,7 +456,7 @@ public class ConsoleApp {
             case "6" -> {
                 DatabaseConnection.reinitialiserDepuisScriptSql();
                 ctx.getJournalService().actionMetier("RESET_SQL", "Base MySQL réinitialisée depuis sql/schema_mysql.sql");
-                System.out.println("✓ Base MySQL réinitialisée avec les données de départ.");
+                System.out.println("✓ Base MySQL réinitialisée avec les données multi-domaines.");
             }
             default -> System.out.println("Retour.");
         }

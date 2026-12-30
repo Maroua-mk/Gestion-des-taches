@@ -115,12 +115,12 @@
 
                 <Label text="Rôle &amp; Capacité" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
                 <HBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                    <TextField fx:id="txtRoleMembre" promptText="Développeuse Fullstack" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="txtRoleMembre" promptText="Chargée Marketing / Coordinateur" HBox.hgrow="ALWAYS"/>
                     <TextField fx:id="txtCapaciteMembre" prefWidth="90.0" promptText="35.0"/>
                 </HBox>
 
                 <Label text="Compétences" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                <TextField fx:id="txtCompetencesMembre" promptText="Java,JavaFX,MySQL,IA"
+                <TextField fx:id="txtCompetencesMembre" promptText="Marketing,Événementiel,IT,Budget,RH"
                            GridPane.columnIndex="1" GridPane.rowIndex="3"/>
             </GridPane>
 

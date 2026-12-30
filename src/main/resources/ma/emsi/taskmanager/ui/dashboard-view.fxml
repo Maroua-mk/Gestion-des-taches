@@ -62,9 +62,9 @@
         </VBox>
 
         <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="3">
-            <Label styleClass="kpi-label" text="RETARDS &amp; BUGS CRITIQUES"/>
+            <Label styleClass="kpi-label" text="RETARDS &amp; INCIDENTS CRITIQUES"/>
             <Label fx:id="lblKpiAlertes" styleClass="kpi-value-danger" text="0"/>
-            <Label fx:id="lblKpiBugsDetail" styleClass="page-subtitle" text="0 bug(s) bloquant(s)/critique(s)"/>
+            <Label fx:id="lblKpiIncidentsDetail" styleClass="page-subtitle" text="0 incident(s) bloquant(s)/critique(s)"/>
         </VBox>
     </GridPane>
 

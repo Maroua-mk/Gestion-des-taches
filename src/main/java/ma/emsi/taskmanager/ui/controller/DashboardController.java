@@ -33,7 +33,7 @@ public class DashboardController {
     @FXML private Label lblKpiCharge;
     @FXML private Label lblKpiHeuresPassees;
     @FXML private Label lblKpiAlertes;
-    @FXML private Label lblKpiBugsDetail;
+    @FXML private Label lblKpiIncidentsDetail;
     @FXML private PieChart chartStatuts;
     @FXML private BarChart<String, Number> chartChargeMembres;
     @FXML private ListView<String> listeTopUrgences;
@@ -57,7 +57,7 @@ public class DashboardController {
         double chargeTotale = stats.calculerTotalChargeEffective(taches);
         double heuresPassees = stats.calculerTotalHeuresPassees(taches);
         List<Tache> retards = stats.listerTachesEnRetard(taches);
-        long bugsCritiques = stats.compterBugsCritiquesOuBloquantsActifs(taches);
+        long incidentsCritiques = stats.compterIncidentsCritiquesOuBloquantsActifs(taches);
 
         lblKpiTotalTaches.setText(String.valueOf(taches.size()));
         lblKpiDetailProjets.setText("Sur " + projets.size() + " projet(s) et " + membres.size() + " membre(s)");
@@ -66,7 +66,7 @@ public class DashboardController {
         lblKpiCharge.setText(String.format(Locale.ROOT, "%.1f h", chargeTotale));
         lblKpiHeuresPassees.setText(String.format(Locale.ROOT, "%.1f h déjà réalisées", heuresPassees));
         lblKpiAlertes.setText(String.valueOf(retards.size()));
-        lblKpiBugsDetail.setText(bugsCritiques + " bug(s) critique(s)/bloquant(s) actif(s)");
+        lblKpiIncidentsDetail.setText(incidentsCritiques + " incident(s) bloquant(s)/critique(s) actif(s)");
 
         if (retards.isEmpty()) {
             lblBanniereRetard.setText("✓ Aucune tâche en retard aujourd'hui — le planning du Sprint est maîtrisé.");

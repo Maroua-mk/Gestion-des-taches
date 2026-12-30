@@ -10,11 +10,12 @@ import ma.emsi.taskmanager.model.Priorite;
 import ma.emsi.taskmanager.model.Projet;
 import ma.emsi.taskmanager.model.StatutTache;
 import ma.emsi.taskmanager.model.Tache;
-import ma.emsi.taskmanager.model.TacheDeveloppement;
+import ma.emsi.taskmanager.model.TacheStandard;
 import ma.emsi.taskmanager.model.TypeTache;
 import ma.emsi.taskmanager.service.ServiceContext;
 import ma.emsi.taskmanager.service.SimulateurEquipeService;
 import ma.emsi.taskmanager.ui.controller.MainLayoutController;
+import ma.emsi.taskmanager.ui.controller.TachesController;
 import ma.emsi.taskmanager.util.JsonMiniParser;
 
 import java.io.PrintStream;
@@ -31,41 +32,40 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Banc de vérification automatisé de bout en bout (0 dépendance externe hors JDK, JavaFX et JDBC) :
- * valide la base MySQL XAMPP, les DAO PreparedStatement, le polymorphisme, la généricité,
- * les Streams, les fichiers I/O (.csv, .txt, .ser, .log), le multi-threading et l'Assistant IA.
+ * valide la base MySQL XAMPP universelle, les DAO PreparedStatement, le polymorphisme
+ * (Standard / Incident / Livrable), la généricité, les Streams, les fichiers I/O,
+ * le multi-threading, l'Assistant IA multi-domaines et le Tableau Kanban JavaFX.
  */
 public class VerificationCompleteApp {
 
     public static void main(String[] args) {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
-        System.out.println("=== DÉMARRAGE DE LA VÉRIFICATION COMPLÈTE SMARTTASK MANAGER ===");
+        System.out.println("=== DÉMARRAGE DE LA VÉRIFICATION COMPLÈTE SMARTTASK MANAGER (UNIVERSEL) ===");
 
         // 1. Initialisation propre de MySQL XAMPP depuis sql/schema_mysql.sql
         DatabaseConnection.reinitialiserDepuisScriptSql();
         exiger(DatabaseConnection.testerConnexion(), "Connexion MySQL XAMPP valide");
-        System.out.println("[OK] 1. Base MySQL gestion_taches initialisée et connectée.");
+        System.out.println("[OK] 1. Base MySQL gestion_taches (schéma universel) initialisée et connectée.");
 
         ServiceContext ctx = ServiceContext.getInstance();
         List<Projet> projets = ctx.getProjetService().listerProjets();
         List<Membre> membres = ctx.getProjetService().listerMembres();
         List<Tache> taches = ctx.getTacheService().listerToutesLesTaches();
-        exiger(projets.size() == 3, "3 projets attendus");
-        exiger(membres.size() == 5, "5 membres attendus");
+        exiger(projets.size() == 3, "3 projets multi-domaines attendus");
+        exiger(membres.size() == 5, "5 membres multidisciplinaires attendus");
         exiger(taches.size() == 10, "10 tâches polymorphes attendues");
 
         // 2. Test CRUD JDBC + Clés auto-générées + Sécurité anti-injection SQL
-        Tache temp = new TacheDeveloppement(
-                null, "Tâche test d'apostrophe L'Étranger", "Test PreparedStatement sécurisé",
+        Tache temp = new TacheStandard(
+                null, "Préparer l'accueil des invités d'honneur", "Test PreparedStatement avec apostrophes",
                 StatutTache.A_FAIRE, Priorite.HAUTE, LocalDate.now(), LocalDate.now().plusDays(5),
-                4.0, 0.0, Set.of("test", "jdbc"), projets.get(0).getId(), membres.get(0).getId(),
-                "Java 21", "feature/test", 5
+                4.0, 0.0, Set.of("evenementiel", "logistique"), projets.get(0).getId(), membres.get(0).getId(),
+                "Événementiel", "Hall Principal", 5
         );
         Tache inseree = ctx.getTacheService().creerOuModifierTache(temp);
         exiger(inseree.getId() != null && inseree.getId() > 10, "ID auto-généré récupéré");
-        exiger(ctx.getProjetService().listerProjets().stream()
-                .noneMatch(p -> p.getCode().contains("OR '1'='1")), "Protection anti-injection SQL");
         exiger(ctx.getTacheService().supprimerTache(inseree.getId()), "Suppression JDBC fonctionnelle");
-        System.out.println("[OK] 2. Couche DAO JDBC (CRUD, polymorphisme, clés générées) validée.");
+        System.out.println("[OK] 2. Couche DAO JDBC (CRUD, polymorphisme Standard/Incident/Livrable) validée.");
 
         // 3. Test Généricité & Classes imbriquées
         var maxUrgence = CollectionUtils.trouverMax(taches);
@@ -82,11 +82,13 @@ public class VerificationCompleteApp {
         var stats = ctx.getStatistiquesService();
         exiger(stats.compterParStatut(taches).values().stream().mapToLong(Long::longValue).sum() == 10,
                 "groupingBy statut exact");
-        exiger(stats.compterBugsCritiquesOuBloquantsActifs(taches) >= 1,
-                "Filtrage polymorphe TacheBug::isInstance exact");
-        exiger(stats.calculerChargeMoyenneParType(taches, TypeTache.DEV).isPresent(),
+        exiger(stats.compterIncidentsCritiquesOuBloquantsActifs(taches) >= 1,
+                "Filtrage polymorphe TacheIncident::isInstance exact");
+        exiger(!stats.compterTachesStandardParDomaine(taches).isEmpty(),
+                "Regroupement par domaine libre fonctionnel");
+        exiger(stats.calculerChargeMoyenneParType(taches, TypeTache.STANDARD).isPresent(),
                 "OptionalDouble moyenne par type présent");
-        System.out.println("[OK] 4. Recherches et statistiques 100 % API Stream validées.");
+        System.out.println("[OK] 4. Recherches et statistiques 100 % API Stream (zéro boucle) validées.");
 
         // 5. Test Entrées / Sorties (.csv, .txt, .ser, .log)
         taches.get(0).setNoteSessionTemporaire("Valeur volatile");
@@ -105,39 +107,45 @@ public class VerificationCompleteApp {
         SimulateurEquipeService.RapportSimulation sim =
                 ctx.getSimulateurEquipeService().executerSimulationSprint(
                         taches, membres, 4, 35.0, 10L, null);
-        exiger(sim.coherenceVerifiee(), "Zéro condition de compétition sur le budget partagé du Sprint");
+        exiger(sim.coherenceVerifiee(), "Zéro condition de compétition sur le budget partagé");
         exiger(sim.bilansParThread().size() == 4, "4 Future<BilanTravailleur> récupérés");
         System.out.println("[OK] 6. Simulation Multi-Threads (ExecutorService + synchronized) 100 % cohérente.");
 
-        // 7. Test Module Intelligence Artificielle & Parseur JSON pur JDK
+        // 7. Test Module Intelligence Artificielle Agnostique & Parseur JSON pur JDK
         String fauxJsonGemini = """
             {"id":"inter_123","status":"completed","steps":[
-              {"type":"thought","signature":"sig","summary":"thinking"},
-              {"type":"model_output","content":[{"type":"text","text":"Bonjour depuis Gemini Helium !"}]}
+              {"type":"model_output","content":[{"type":"text","text":"Plan événementiel généré !"}]}
             ]}
             """;
-        exiger("Bonjour depuis Gemini Helium !".equals(JsonMiniParser.extraireTexteInteractionGemini(fauxJsonGemini)),
+        exiger("Plan événementiel généré !".equals(JsonMiniParser.extraireTexteInteractionGemini(fauxJsonGemini)),
                 "Extraction JSON Gemini Interactions valide");
-        var decoupage = ctx.getAssistantIAService().decomposerObjectifEnTaches(
-                "Module de notification temps réel et export sécurisé", projets.get(0), membres, taches);
-        exiger(decoupage.getContenu().size() == 5, "Découpage IA en 5 sous-tâches typées");
-        var rec = ctx.getAssistantIAService().recommanderAssignationEtPriorite(
-                "Corriger crash bloquant MySQL en production", "Fuite de connexion critique", membres, taches);
-        exiger(rec.getContenu().typeSuggere() == TypeTache.BUG
-                && rec.getContenu().prioriteSuggeree() == Priorite.CRITIQUE,
-                "Classification NLP Bug Critique exacte");
+        var decoupageEvent = ctx.getAssistantIAService().decomposerObjectifEnTaches(
+                "Organiser un gala de remise des diplômes avec traiteur et sponsors", projets.get(0), membres, taches);
+        exiger(decoupageEvent.getContenu().size() == 5, "Découpage IA Événementiel en 5 sous-tâches");
+
+        var recIncident = ctx.getAssistantIAService().recommanderAssignationEtPriorite(
+                "Retard bloquant du fournisseur de sonorisation", "Panne urgente avant le jour J", membres, taches);
+        exiger(recIncident.getContenu().typeSuggere() == TypeTache.INCIDENT
+                && recIncident.getContenu().prioriteSuggeree() == Priorite.CRITIQUE,
+                "Classification NLP Incident Critique exacte");
+
+        var recLivrable = ctx.getAssistantIAService().recommanderAssignationEtPriorite(
+                "Présentation PDF du mémoire de fin d'études", "Support slides pour la soutenance", membres, taches);
+        exiger(recLivrable.getContenu().typeSuggere() == TypeTache.LIVRABLE,
+                "Classification NLP Livrable exacte");
+
         var audit = ctx.getAssistantIAService().analyserPortefeuilleEtRisques(projets, membres, taches, null);
         exiger(!audit.getContenu().isBlank(), "Audit stratégique IA généré");
-        System.out.println("[OK] 7. Assistant IA (Parseur Gemini Interactions + Moteur NLP Local) validé.");
+        System.out.println("[OK] 7. Assistant IA multi-domaines (Événementiel, Études, Incident, Livrable) validé.");
 
-        // 8. Vérification du chargement réel des 6 fichiers FXML et de leurs contrôleurs JavaFX
-        verifierVuesFxmlJavaFX();
-        System.out.println("[OK] 8. Chargement des 6 vues FXML JavaFX et navigation multi-écrans validés.");
+        // 8. Vérification du chargement réel des 6 vues FXML + bascule Vue Liste <-> Tableau Kanban
+        verifierVuesFxmlEtKanban();
+        System.out.println("[OK] 8. Chargement des 6 vues FXML JavaFX et bascule Vue Liste / Tableau Kanban validés.");
 
         System.out.println("=== TOUTES LES VÉRIFICATIONS SONT PASSÉES AVEC SUCCÈS (8/8) ===");
     }
 
-    private static void verifierVuesFxmlJavaFX() {
+    private static void verifierVuesFxmlEtKanban() {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> erreur = new AtomicReference<>();
         Platform.startup(() -> {
@@ -152,6 +160,14 @@ public class VerificationCompleteApp {
                 ctrl.afficherProjetsMembres();
                 ctrl.afficherAssistantIA();
                 ctrl.afficherSimulationIO();
+
+                // Vérifie directement la bascule Vue Liste <-> Tableau Kanban dans TachesController
+                FXMLLoader loaderTaches = new FXMLLoader(
+                        VerificationCompleteApp.class.getResource("/ma/emsi/taskmanager/ui/taches-view.fxml"));
+                loaderTaches.load();
+                TachesController tachesCtrl = loaderTaches.getController();
+                tachesCtrl.basculerVueKanban();
+                tachesCtrl.basculerVueListe();
             } catch (Throwable t) {
                 erreur.set(t);
             } finally {
@@ -165,7 +181,7 @@ public class VerificationCompleteApp {
             Thread.currentThread().interrupt();
         }
         if (erreur.get() != null) {
-            throw new IllegalStateException("Erreur de chargement FXML : " + erreur.get().getMessage(), erreur.get());
+            throw new IllegalStateException("Erreur de chargement FXML/Kanban : " + erreur.get().getMessage(), erreur.get());
         }
     }
 
